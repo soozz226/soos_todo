@@ -3,7 +3,7 @@ import { YearMonthPickerModal } from "../CalendarPicker";
 import SvgIcon from "../SvgIcon";
 
 // 가계부 상세내역 팝업
-function AcctDayModal({ date, title, entries, onClose, onAdd, onEditEntry, resolveType, onBulkMove }) {
+function AcctDayModal({ date, title, entries, onClose, onAdd, onEditEntry, resolveType, resolveTag, onBulkMove }) {
   const [pickerOpen, setPickerOpen] = useState(false);
   if (!date) return null;
 
@@ -104,6 +104,7 @@ function AcctDayModal({ date, title, entries, onClose, onAdd, onEditEntry, resol
             sortedEntries.map((e) => {
               const type = resolveType ? resolveType(e) : null;
               const typeName = type?.name || "미분류";
+              const tag = resolveTag ? resolveTag(e) : null;
               return (
                 <div
                   key={e.acct_uuid}
@@ -131,8 +132,13 @@ function AcctDayModal({ date, title, entries, onClose, onAdd, onEditEntry, resol
                     <div style={{ fontSize: 15, fontWeight: 700, color: "#1e2a3a" }}>
                       {typeName}
                     </div>
-                    {e.acct_memo && (
+                    {(tag || e.acct_memo) && (
                       <div style={{ fontSize: 13, color: "#9ca3af", marginTop: 3, lineHeight: 1.4 }}>
+                        {tag && (
+                          <span style={{ marginRight: 6, padding: "1px 8px", borderRadius: 100, fontSize: 11, fontWeight: 600, background: tag.color || "#f0f2f7", color: "#374151" }}>
+                            {tag.name}
+                          </span>
+                        )}
                         {e.acct_memo}
                       </div>
                     )}

@@ -128,6 +128,12 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
     return t ? { name: t.code_cdnm, icon: t.code_icon } : null;
   };
 
+  // 내역의 acct_tag 코드로 태그 이름/색을 찾음
+  const resolveTag = (e) => {
+    const t = (typeCodes || []).find((c) => c.code_flag === "E" && c.code_cdid === e.acct_tag);
+    return t ? { name: t.code_cdnm, color: t.code_color } : null;
+  };
+
   // entries 는 이전/다음 달 칸까지 포함. 합계/이월/보관금은 "이번 달" 것만 사용
   const monthPrefix = `${calYear}-${String(calMonth + 1).padStart(2, "0")}`;
   const monthEntries = entries.filter((e) => e.acct_date.startsWith(monthPrefix));
@@ -465,6 +471,7 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
         date={selectedDate}
         entries={selectedDate ? (entriesByDate[selectedDate] || []) : []}
         resolveType={resolveType}
+        resolveTag={resolveTag}
         onClose={() => setSelectedDate(null)}
         onAdd={() => openEntry(selectedDate)}
         onEditEntry={(entry) => openEntry(selectedDate, entry)}
@@ -476,6 +483,7 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
         title="보관금"
         entries={isZeroOpen ? zeroEntries : []}
         resolveType={resolveType}
+        resolveTag={resolveTag}
         onBulkMove={bulkMoveZero}
         onClose={() => setIsZeroOpen(false)}
         onAdd={() => openEntry(zeroDate, null, true)}

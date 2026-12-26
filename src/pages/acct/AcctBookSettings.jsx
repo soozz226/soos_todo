@@ -10,7 +10,7 @@ const COLORS = ["#FCA5A5", "#FDBA74", "#FDE68A", "#BBF7D0", "#99F6E4", "#BAE6FD"
 const ON_COLOR = "#374151"; // 파스텔 배경 위에 올라가는 글자색
 
 // 색 고르는 한 줄 (새 가계부 / 기존 가계부 공용). "" = 색 없음
-function ColorRow({ value, onPick }) {
+export function ColorRow({ value, onPick }) {
   return (
     <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "8px 4px", flexBasis: "100%" }}>
       <div

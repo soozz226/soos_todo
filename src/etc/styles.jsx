@@ -383,6 +383,16 @@ background: #fef2f2;
 .acct-d-memo-input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; padding: 0; font-size: 15px; font-weight: 600; color: #1e2a3a; }
 .acct-d-memo-input::placeholder { color: #c4c9d4; font-weight: 500; }
 
+/* 태그 콤보 (내용 칸) */
+.acct-d-tag-btn { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 12px; border: 0; border-radius: 100px; background: #f0f2f7; font-family: inherit; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; }
+.acct-d-tag-btn.on { color: #374151; }
+.acct-d-tag-name { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-d-tag-arrow { font-size: 10px; opacity: .6; }
+.acct-d-tag-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 50; min-width: 150px; max-height: 240px; overflow-y: auto; padding: 6px; background: #fff; border: 1px solid #eef0f4; border-radius: 14px; box-shadow: 0 12px 24px rgba(20, 24, 33, .12); }
+.acct-d-tag-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 9px; font-size: 14px; font-weight: 600; color: #1e2a3a; white-space: nowrap; cursor: pointer; }
+.acct-d-tag-item.active { background: #f0f2f7; }
+.acct-d-tag-dot { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; }
+
 /* 보관금 체크 (날짜 옆) */
 .acct-d-zero { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 6px 10px; border-radius: 100px; background: #f0f2f7; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; }
 .acct-d-zero-box { width: 16px; height: 16px; border-radius: 5px; background: #fff; box-shadow: inset 0 0 0 1.5px #c4c9d4; display: flex; align-items: center; justify-content: center; color: #fff; }
@@ -501,17 +511,17 @@ background: #fef2f2;
 .acct-pm-del { flex-shrink: 0; padding: 6px 10px; font-size: 13px; font-weight: 600; color: #d9463f; cursor: pointer; }
 .acct-pm-empty { padding: 40px 0; text-align: center; font-size: 13px; color: #9ca3af; }
 
-/* ── 가계부 설정 화면 (왼쪽 세로탭 + 오른쪽 내용) ── */
+/* ── 설정 화면 (위쪽 2단 탭 + 내용) ── */
 .acct-set { background: #f5f6f8; }
-.acct-set-layout { flex: 1; display: flex; min-height: 0; }
-.acct-set-tabs { width: 84px; flex-shrink: 0; display: flex; flex-direction: column; gap: 4px; padding: 10px 10px; background: #fff; border-right: 1px solid #eef0f4; }
-.acct-set-tab { padding: 10px 2px; font-size: 13px; font-weight: 600; line-height: 1.4; color: #9ca3af; cursor: pointer; word-break: keep-all; }
-.acct-set-tab-no { display: block; margin-bottom: 2px; font-size: 11px; font-weight: 600; }
-.acct-set-tab.active { color: #1e2a3a; font-weight: 700; }
-.acct-set-tab.active .acct-set-tab-no { color: #4a8ef5; }
-.acct-set-tab.active .acct-set-tab-lbl { text-decoration: underline; text-decoration-color: #4a8ef5; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.acct-set-layout { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.acct-set-groups { display: flex; margin: 0 12px 10px; padding: 4px; background: #e6e9f0; border-radius: 12px; }
+.acct-set-group { flex: 1; text-align: center; padding: 10px 0; border-radius: 9px; font-size: 15px; font-weight: 700; color: #6b7280; cursor: pointer; }
+.acct-set-group.active { background: #fff; color: #1e2a3a; box-shadow: 0 1px 3px rgba(30, 42, 58, .12); }
+.acct-set-tabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid #e5e7eb; }
+.acct-set-tab { padding: 8px 2px 10px; margin-bottom: -1px; font-size: 14px; font-weight: 600; color: #6b7280; border-bottom: 2px solid transparent; white-space: nowrap; cursor: pointer; }
+.acct-set-tab.active { color: #1e2a3a; font-weight: 700; border-bottom-color: #4a8ef5; }
 .acct-set-main { flex: 1; min-width: 0; overflow-y: auto; }
-.acct-set-panel { padding-top: 8px; }
+.acct-set-panel { padding-top: 14px; }
 .acct-set-panel .acct-pm-add { padding: 0 12px 12px; }
 .acct-set-panel .acct-pm-list { margin: 0 12px 16px; padding: 0 12px; }
 .acct-pm-tag { flex-shrink: 0; padding: 2px 8px; border-radius: 100px; background: #f0f2f7; font-size: 11px; font-weight: 600; color: #6b7280; }

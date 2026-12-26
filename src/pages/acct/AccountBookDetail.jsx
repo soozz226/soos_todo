@@ -14,6 +14,7 @@ const TYPE_NAME_KEY = "code_cdnm"; // 화면에 보여줄 이름
 const TYPE_FLAG = { A001: "B", A002: "C" }; // 수입: B, 지출: C
 
 const TYPE_ICON_KEY = "code_icon"; // 아이콘 (SVG 전체 코드)
+const TAG_FLAG = "E";               // 내용 태그
 const PHRASE_FLAG = "D";            // 자주 쓰는 문구가 들어 있는 acct_code.code_flag
 
 // 테이블의 아이콘 값(SVG 마크업)을 그대로 그림. 비어 있으면 이름 첫 글자
@@ -41,6 +42,8 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
   const [adjText, setAdjText] = useState("");
   const [isZero, setIsZero] = useState(entry ? !!entry.acct_zero : !!zero); // 보관금(0일 내역) 체크
   const [typeCode, setTypeCode] = useState(entry?.acct_type || null);
+  const [tagCode, setTagCode] = useState(entry?.acct_tag || null); // 태그 (선택 안 해도 됨)
+  const [tagOpen, setTagOpen] = useState(false);
   // AccountBook 에서 받은 항목 코드를 그대로 사용. (아직 못 받아 왔을 때만 직접 불러옴)
   const [allCodes, setAllCodes] = useState(typeCodes || []);
 
@@ -57,6 +60,10 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
   const inThisBook = (t) => !t.code_root?.length || t.code_root.includes(book);
   const visibleTypes = allCodes.filter((t) => t.code_flag === TYPE_FLAG[iofl] && inThisBook(t));
   const phrases = allCodes.filter((t) => t.code_flag === PHRASE_FLAG && inThisBook(t));
+
+  const tags = allCodes.filter((t) => t.code_flag === TAG_FLAG && inThisBook(t));
+
+  const selectedTag = tags.find((t) => t[TYPE_CODE_KEY] === tagCode);
 
   // 문구 칩을 누르면 내용에 입력: 비어 있으면 그대로, 이미 입력돼 있으면 뒤에 이어 붙임
   const pickPhrase = (text) =>
@@ -124,6 +131,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
         acct_amnt: Number(amount),
         acct_memo: memo.trim(),
         acct_type: typeCode,
+        acct_tag: tagCode,
         acct_todo: entry?.acct_todo ?? linkTodo ?? null,   // ← 추가
       };
       if (isEdit) await updateAcctEntry(entry.acct_uuid, row);
@@ -231,8 +239,43 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
             </div>
           </div>
           <div className="acct-d-divider" />
-          <label className="acct-d-row">
+          <div className="acct-d-row" style={{ gap: 8, cursor: "default" }}>
             <span className="acct-d-row-label">내용</span>
+            {/* 태그 콤보 박스 (등록한 태그가 있는 가계부만) */}
+            {tags.length > 0 && (
+              <div style={{ position: "relative", flexShrink: 0 }}>
+                <button
+                  type="button"
+                  className={`acct-d-tag-btn ${selectedTag ? "on" : ""}`}
+                  style={selectedTag ? { background: selectedTag.code_color || "#e6e9f0" } : undefined}
+                  onClick={() => setTagOpen((v) => !v)}
+                >
+                  <span className="acct-d-tag-name">{selectedTag ? selectedTag[TYPE_NAME_KEY] : "태그"}</span>
+                  <span className="acct-d-tag-arrow">▾</span>
+                </button>
+
+                {tagOpen && (
+                  <>
+                    <div className="filter-backdrop" onClick={() => setTagOpen(false)} />
+                    <div className="acct-d-tag-menu">
+                      {[null, ...tags].map((t) => {
+                        const code = t ? t[TYPE_CODE_KEY] : null;
+                        return (
+                          <div
+                            key={code || "none"}
+                            className={`acct-d-tag-item ${(selectedTag?.[TYPE_CODE_KEY] ?? null) === code ? "active" : ""}`}
+                            onClick={() => { setTagCode(code); setTagOpen(false); }}
+                          >
+                            <span className="acct-d-tag-dot" style={{ background: t?.code_color || "#e6e9f0" }} />
+                            {t ? t[TYPE_NAME_KEY] : "선택 안 함"}
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </>
+                )}
+              </div>
+            )}
             <input
               className="acct-d-memo-input"
               type="text"
@@ -247,7 +290,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
             >
               문구
             </div>
-          </label>
+          </div>
         </div>
 
         {/* 상세 항목 (분류) */}

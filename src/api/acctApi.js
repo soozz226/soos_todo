@@ -63,7 +63,7 @@ export async function fetchAcctCodes() {
     const { data, error } = await supabase
         .from("acct_code")
         .select("*")
-        .in("code_flag", ["B", "C", "D"])
+        .in("code_flag", ["B", "C", "D", "E"]) // E: 태그
         .order("code_ordr");
     if (error) throw error;
     return data;
@@ -219,3 +219,24 @@ export async function countAcctEntriesByType(cdid) {
     return count ?? 0;
 }
 
+
+// 태그 추가 (code_flag E, code_cdid 는 DB 트리거가 생성)
+export async function insertAcctTag({ name, ordr, book, color }) {
+    const { data, error } = await supabase
+        .from("acct_code")
+        .insert({ code_flag: "E", code_cdnm: name, code_ordr: ordr, code_root: [book], code_color: color })
+        .select()
+        .single();
+    if (error) throw error;
+    return data;
+}
+
+// 이 태그를 쓰는 내역이 몇 건인지 (있으면 삭제 막기 위해)
+export async function countAcctEntriesByTag(cdid) {
+    const { count, error } = await supabase
+        .from("soos_acct")
+        .select("acct_uuid", { count: "exact", head: true })
+        .eq("acct_tag", cdid);
+    if (error) throw error;
+    return count ?? 0;
+}
