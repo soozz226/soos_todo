@@ -342,6 +342,7 @@ background: #fef2f2;
 .acct-detail.is-in { --acct-accent: #2e9e4f; --acct-accent-bg: #e8f6ed; }
 .acct-d-hdr { display: flex; align-items: center; gap: 4px; padding: 12px 16px 8px; background: #f5f6f8; }
 .acct-d-ttl { flex: 1; font-size: 16px; font-weight: 700; color: #1e2a3a; }
+.acct-d-copy { font-size: 14px; font-weight: 600; color: #4a8ef5; padding: 6px 8px; cursor: pointer; }
 .acct-d-del { font-size: 14px; font-weight: 600; color: #d9463f; padding: 6px 8px; cursor: pointer; }
 .acct-d-del-space { width: 40px; }
 .acct-d-body { flex: 1; padding: 8px 20px 24px; }
@@ -384,14 +385,13 @@ background: #fef2f2;
 .acct-d-memo-input::placeholder { color: #c4c9d4; font-weight: 500; }
 
 /* 태그 콤보 (내용 칸) */
-.acct-d-tag-btn { display: flex; align-items: center; gap: 4px; height: 30px; padding: 0 10px 0 12px; border: 0; border-radius: 100px; background: #f0f2f7; font-family: inherit; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; }
-.acct-d-tag-btn.on { color: #374151; }
-.acct-d-tag-name { max-width: 72px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.acct-d-tag-arrow { font-size: 10px; opacity: .6; }
-.acct-d-tag-menu { position: absolute; left: 0; top: calc(100% + 8px); z-index: 50; min-width: 150px; max-height: 240px; overflow-y: auto; padding: 6px; background: #fff; border: 1px solid #eef0f4; border-radius: 14px; box-shadow: 0 12px 24px rgba(20, 24, 33, .12); }
-.acct-d-tag-item { display: flex; align-items: center; gap: 10px; padding: 10px; border-radius: 9px; font-size: 14px; font-weight: 600; color: #1e2a3a; white-space: nowrap; cursor: pointer; }
-.acct-d-tag-item.active { background: #f0f2f7; }
-.acct-d-tag-dot { width: 12px; height: 12px; flex-shrink: 0; border-radius: 50%; }
+.acct-d-tag-row { cursor: default; }
+.acct-d-tag-chips { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; padding: 12px 0; }
+.acct-d-tag-add { flex-shrink: 0; width: 32px; height: 32px; display: flex; align-items: center; justify-content: center; border: 1.5px dashed #d8dce8; border-radius: 50%; background: transparent; font-family: inherit; font-size: 14px; color: #9ca3af; cursor: pointer; }
+.acct-d-tag-chip { flex-shrink: 0; display: flex; align-items: center; gap: 6px; height: 32px; padding: 0 12px 0 9px; border: 0; border-radius: 100px; background: #f5f6f8; font-family: inherit; font-size: 13px; font-weight: 600; color: #6b7280; white-space: nowrap; cursor: pointer; }
+.acct-d-tag-chip.on { color: #374151; }
+.acct-d-tag-dot { width: 14px; height: 14px; flex-shrink: 0; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 10px; font-weight: 800; }
+.acct-d-tag-chip.on .acct-d-tag-dot { background: #fff; }
 
 /* 보관금 체크 (날짜 옆) */
 .acct-d-zero { display: flex; align-items: center; gap: 6px; flex-shrink: 0; padding: 6px 10px; border-radius: 100px; background: #f0f2f7; font-size: 13px; font-weight: 600; color: #6b7280; cursor: pointer; }

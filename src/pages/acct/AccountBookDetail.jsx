@@ -3,6 +3,7 @@ import { fmtDate, parseDate } from "../../utils/dateUtils";
 import { insertAcctEntry, updateAcctEntry, deleteAcctEntry, fetchAcctCodes } from "../../api/acctApi";
 import CalendarPicker from "../../components/CalendarPicker";
 import AcctPhraseSettings from "./AcctPhraseSettings"; // 설정 화면의 문구 탭과 같은 컴포넌트
+import AcctTagSettings from "./AcctTagSettings"; // 설정 화면의 태그 탭과 같은 컴포넌트
 import SvgIcon from "../../components/SvgIcon";
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -31,7 +32,8 @@ function formatDateLabel(str) {
 }
 
 function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, linkTodo, onBack }) {
-  const isEdit = !!entry;
+  const [isCopy, setIsCopy] = useState(false); // 복사 버튼을 누르면 같은 내용의 새 내역이 됨
+  const isEdit = !!entry && !isCopy;
   const [iofl, setIofl] = useState(entry?.acct_iofl || "A001");
   const [entryDate, setEntryDate] = useState(entry?.acct_date || date || fmtDate(new Date()));
   const [amount, setAmount] = useState(entry ? String(entry.acct_amnt) : "");   
@@ -43,7 +45,6 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
   const [isZero, setIsZero] = useState(entry ? !!entry.acct_zero : !!zero); // 보관금(0일 내역) 체크
   const [typeCode, setTypeCode] = useState(entry?.acct_type || null);
   const [tagCode, setTagCode] = useState(entry?.acct_tag || null); // 태그 (선택 안 해도 됨)
-  const [tagOpen, setTagOpen] = useState(false);
   // AccountBook 에서 받은 항목 코드를 그대로 사용. (아직 못 받아 왔을 때만 직접 불러옴)
   const [allCodes, setAllCodes] = useState(typeCodes || []);
 
@@ -63,7 +64,6 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
   const tags = allCodes.filter((t) => t.code_flag === TAG_FLAG && inThisBook(t));
 
-  const selectedTag = tags.find((t) => t[TYPE_CODE_KEY] === tagCode);
 
   // 문구 칩을 누르면 내용에 입력: 비어 있으면 그대로, 이미 입력돼 있으면 뒤에 이어 붙임
   const pickPhrase = (text) =>
@@ -89,6 +89,20 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
   const [calOpen, setCalOpen] = useState(false);
   const [phraseOpen, setPhraseOpen] = useState(false); // 자주 쓰는 문구 시트
   const [phraseManageOpen, setPhraseManageOpen] = useState(false); // 문구 추가/삭제 페이지
+
+  const [tagManageOpen, setTagManageOpen] = useState(false); // 태그 추가/삭제 페이지
+
+  // 태그 관리 화면을 닫으면 바뀐 태그를 다시 불러옴 (선택해 둔 태그가 삭제됐으면 해제)
+  const closeTagManager = async () => {
+    setTagManageOpen(false);
+    try {
+      const codes = await fetchAcctCodes();
+      setAllCodes(codes);
+      setTagCode((prev) => (codes.some((c) => c.code_flag === TAG_FLAG && c.code_cdid === prev) ? prev : null));
+    } catch (err) {
+      console.error("태그 다시 불러오기 실패:", err);
+    }
+  };
 
   const openCal = () => setCalOpen(true);
 
@@ -132,7 +146,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
         acct_memo: memo.trim(),
         acct_type: typeCode,
         acct_tag: tagCode,
-        acct_todo: entry?.acct_todo ?? linkTodo ?? null,   // ← 추가
+        acct_todo: isCopy ? null : entry?.acct_todo ?? linkTodo ?? null, // 복사본은 카드 연동 안 함   // ← 추가
       };
       if (isEdit) await updateAcctEntry(entry.acct_uuid, row);
       else await insertAcctEntry(row);
@@ -142,6 +156,14 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
       window.alert("저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
       setSaving(false);
     }
+  };
+
+  // 화면에 입력된 값은 그대로 두고 새 내역 상태로 전환 (저장하기 전까지는 아무것도 안 바뀜)
+  const handleCopy = () => {
+    setIsCopy(true);
+    const today = fmtDate(new Date());
+    setEntryDate(isZero ? `${today.slice(0, 7)}-01` : today); // 보관금은 이번 달 1일
+    setAdjText("");
   };
 
   const handleDelete = async () => {
@@ -161,9 +183,12 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
         <div className="hdr-btn" onClick={onBack}>
         <SvgIcon.Back />
         </div>
-        <div className="acct-d-ttl">{isEdit ? "내역 수정" : "내역 추가"}</div>
+        <div className="acct-d-ttl">{isCopy ? "내역 복사" : isEdit ? "내역 수정" : "내역 추가"}</div>
         {isEdit ? (
-          <div className="acct-d-del" onClick={handleDelete}>삭제</div>
+          <>
+            <div className="acct-d-copy" onClick={handleCopy}>복사</div>
+            <div className="acct-d-del" onClick={handleDelete}>삭제</div>
+          </>
         ) : (
           <div className="acct-d-del-space" />
         )}
@@ -241,41 +266,6 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
           <div className="acct-d-divider" />
           <div className="acct-d-row" style={{ gap: 8, cursor: "default" }}>
             <span className="acct-d-row-label">내용</span>
-            {/* 태그 콤보 박스 (등록한 태그가 있는 가계부만) */}
-            {tags.length > 0 && (
-              <div style={{ position: "relative", flexShrink: 0 }}>
-                <button
-                  type="button"
-                  className={`acct-d-tag-btn ${selectedTag ? "on" : ""}`}
-                  style={selectedTag ? { background: selectedTag.code_color || "#e6e9f0" } : undefined}
-                  onClick={() => setTagOpen((v) => !v)}
-                >
-                  <span className="acct-d-tag-name">{selectedTag ? selectedTag[TYPE_NAME_KEY] : "태그"}</span>
-                  <span className="acct-d-tag-arrow">▾</span>
-                </button>
-
-                {tagOpen && (
-                  <>
-                    <div className="filter-backdrop" onClick={() => setTagOpen(false)} />
-                    <div className="acct-d-tag-menu">
-                      {[null, ...tags].map((t) => {
-                        const code = t ? t[TYPE_CODE_KEY] : null;
-                        return (
-                          <div
-                            key={code || "none"}
-                            className={`acct-d-tag-item ${(selectedTag?.[TYPE_CODE_KEY] ?? null) === code ? "active" : ""}`}
-                            onClick={() => { setTagCode(code); setTagOpen(false); }}
-                          >
-                            <span className="acct-d-tag-dot" style={{ background: t?.code_color || "#e6e9f0" }} />
-                            {t ? t[TYPE_NAME_KEY] : "선택 안 함"}
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </>
-                )}
-              </div>
-            )}
             <input
               className="acct-d-memo-input"
               type="text"
@@ -289,6 +279,36 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
               onClick={(e) => { e.preventDefault(); setPhraseOpen(true); }}
             >
               문구
+            </div>
+          </div>
+          {/* 태그: 칩 (다시 누르면 해제) + 칩 끝의 ＋ 버튼 */}
+          <div className="acct-d-divider" />
+          <div className="acct-d-row acct-d-tag-row">
+            <span className="acct-d-row-label">태그</span>
+            <div className="acct-d-tag-chips">
+              {tags.map((t) => {
+                const code = t[TYPE_CODE_KEY];
+                const on = tagCode === code;
+                const color = t.code_color || "#e6e9f0";
+                return (
+                  <button
+                    key={code}
+                    type="button"
+                    className={`acct-d-tag-chip ${on ? "on" : ""}`}
+                    style={on ? { background: color } : undefined}
+                    onClick={() => setTagCode(on ? null : code)}
+                    aria-pressed={on}
+                  >
+                    <span className="acct-d-tag-dot" style={on ? undefined : { background: color }}>
+                      {on && "✓"}
+                    </span>
+                    {t[TYPE_NAME_KEY]}
+                  </button>
+                );
+              })}
+              <button type="button" className="acct-d-tag-add" onClick={() => setTagManageOpen(true)} aria-label="태그 추가">
+                ＋
+              </button>
             </div>
           </div>
         </div>
@@ -319,7 +339,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
       <div className="acct-d-footer">
         <button className="acct-d-save" disabled={!canSave} onClick={handleSave}>
-        {saving ? "저장 중..." : hasAmount && !hasType ? "상세 항목을 선택해 주세요" : isEdit ? "수정 저장" : "저장"}
+        {saving ? "저장 중..." : hasAmount && !hasType ? "상세 항목을 선택해 주세요" : isCopy ? "복사본 저장" : isEdit ? "수정 저장" : "저장"}
         </button>
       </div>
 
@@ -338,6 +358,24 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
             </div>
           </div>
           <AcctPhraseSettings book={book} />
+        </div>
+      )}
+
+      {tagManageOpen && (
+        <div className="acct-pm">
+          <div className="acct-d-hdr">
+            <div
+              className="acct-d-ttl"
+              style={{ paddingLeft: 4, display: "flex", alignItems: "center", gap: 6 }}
+            >
+              <SvgIcon.Settings />
+              <span>태그 관리</span>
+            </div>
+            <div className="hdr-btn" onClick={closeTagManager} aria-label="닫기">
+              <SvgIcon.Close />
+            </div>
+          </div>
+          <AcctTagSettings book={book} />
         </div>
       )}
 
