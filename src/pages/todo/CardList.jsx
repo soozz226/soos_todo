@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
+import { cardPosition } from "../../utils/cardPosition";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchToDoCards, fetchToDoStatusCodes, fetchToDoTagCodes, fetchToDoSubCodes } from "../../api/todoApi";
 import { QuickNav, QuickAdd } from "../../components/FloatingBtn";
@@ -48,14 +49,36 @@ function FilterPill({ label, active, activeColor, onClick }) {
     );
 }
 
-function CardList({ onBack, onUser, onOpenCard, onQuickNav }) {
+function CardList({ onBack, onUser, onOpenCard, onQuickNav, onOpenSettings }) {
     
     // 카드
     const { data: cards, loading: isSyncing, reload: sync } = useFetch(fetchToDoCards, [], "todo-cards");
     // 탭 상태
-    const [activeStatus, setActiveStatus] = useState("A001"); //Backlog
+    const [activeStatus, setActiveStatus] = useState(cardPosition.status); // 마지막으로 보던 탭 (처음엔 Backlog)
     const { data: status } = useFetch(fetchToDoStatusCodes, [], "todo-status");
     const activeStatusInfo = status.find((s) => s.code_cdid === activeStatus);
+
+    // 마지막으로 열었던 카드 위치로 스크롤 (들어올 때 한 번만)
+    const scrolled = useRef(false);
+    useEffect(() => {
+        if (scrolled.current || !cardPosition.cardId) return;
+        const el = document.getElementById(`card-${cardPosition.cardId}`);
+        if (!el) return;
+        el.scrollIntoView({ block: "center" });
+        scrolled.current = true;
+    }, [cards, activeStatus]);
+
+    const selectStatus = (statusId) => {
+        setActiveStatus(statusId);
+        cardPosition.status = statusId;
+        cardPosition.cardId = null;
+    };
+
+    const openCard = (card) => {
+        cardPosition.status = card.todo_stat;
+        cardPosition.cardId = card.todo_uuid;
+        onOpenCard(card.todo_uuid);
+    };
 
     const countBy = (statusId) => {
         if (statusId === "all") return cards.length;
@@ -111,12 +134,16 @@ function CardList({ onBack, onUser, onOpenCard, onQuickNav }) {
 
 return (
     <div className="board-screen">
-        <Header title="Card List" user={onUser} onBack={onBack} isSyncing={isSyncing} onSync={sync} />
+        <Header title="Card List" user={onUser} onBack={onBack} isSyncing={isSyncing} onSync={sync}>
+            <div className="hdr-btn" onClick={onOpenSettings} title="분류 설정">
+                <SvgIcon.Settings />
+            </div>
+        </Header>
 
         <div className="status-tabs">
         {status.map(s => (
             
-            <div key={s.code_cdid} className={`stab${activeStatus === s.code_cdid ? " active" : ""}`} onClick={() => setActiveStatus(s.code_cdid)} style={activeStatus === s.code_cdid ? { color: s.code_bgcl, borderBottomColor: s.code_bgcl,}: {}}>
+            <div key={s.code_cdid} className={`stab${activeStatus === s.code_cdid ? " active" : ""}`} onClick={() => selectStatus(s.code_cdid)} style={activeStatus === s.code_cdid ? { color: s.code_bgcl, borderBottomColor: s.code_bgcl,}: {}}>
             {s.code_cdnm}
             
             {countBy(s.code_cdid) > 0 && (
@@ -232,7 +259,7 @@ return (
 
             filteredCards.map((s) => (
                 
-            <div key={s.todo_uuid} className="card" onClick={() => onOpenCard(s.todo_uuid)}>
+            <div key={s.todo_uuid} id={`card-${s.todo_uuid}`} className="card" onClick={() => openCard(s)}>
                 <div className="card-grid">
                     {s.todo_tagbg && (
                     <div className="card-cat-circle" style={{ background: s.todo_tagbg, color: s.todo_tagfg }}>

@@ -354,7 +354,7 @@ export async function fetchAllChckItems() {
     supabase
       .from("soos_todo")
       .select(`
-        todo_uuid, todo_name, todo_tags, todo_subs,
+        todo_uuid, todo_name, todo_stat, todo_tags, todo_subs,
         todo_chck (
           chck_uuid, chck_name,
           todo_chck_item ( item_uuid, item_name, item_done, item_date, item_type, item_rslt )
@@ -416,4 +416,35 @@ export async function fetchAllAlarms() {
     .select("alrm_uuid, todo_uuid, alrm_date, alrm_time, alrm_note, alrm_rpt, alrm_intv, alrm_days, alrm_end, soos_todo(todo_name)");
   if (error) throw error;
   return data;
+}
+
+/* ────────────────── 분류 관리 (대분류 T / 소분류 S) ────────────────── */
+
+export async function insertToDoCode(row) {
+  const { data, error } = await supabase.from("todo_code").insert(row).select().single(); // code_cdid 는 DB 자동 생성 전제
+  if (error) throw error;
+  return data;
+}
+
+export async function updateToDoCode(flag, cdid, patch) {
+  const { data, error } = await supabase
+    .from("todo_code").update(patch).eq("code_flag", flag).eq("code_cdid", cdid).select().single();
+  if (error) throw error;
+  return data;
+}
+
+export async function deleteToDoCode(flag, cdid) {
+  const { data, error } = await supabase
+    .from("todo_code").delete().eq("code_flag", flag).eq("code_cdid", cdid).select();
+  if (error) throw error;
+  if (!data?.length) throw new Error("삭제된 행이 없습니다 (RLS 정책 확인 필요)");
+}
+
+export async function countToDosByCode(flag, cdid) {
+  const { count, error } = await supabase
+    .from("soos_todo")
+    .select("todo_uuid", { count: "exact", head: true })
+    .eq(flag === "T" ? "todo_tags" : "todo_subs", cdid);
+  if (error) throw error;
+  return count ?? 0;
 }

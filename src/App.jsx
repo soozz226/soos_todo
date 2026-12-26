@@ -81,7 +81,7 @@ function App() {
       )}
 
       {screen.name === 'cardlist' && (
-        <CardList onBack={back} onUser={user} onOpenCard={openCardDetail} onQuickNav={(name) => replace({ name })} />
+        <CardList onOpenSettings={() => push({ name: 'acctsettings', tab: 'tags' })} onBack={back} onUser={user} onOpenCard={openCardDetail} onQuickNav={(name) => replace({ name })} />
       )}
 
       {screen.name === 'todolist' && (
@@ -101,6 +101,7 @@ function App() {
           sharedFiles={screen.sharedFiles}
           onBack={back}
           guardRef={guardRef}
+          onCreated={(todoUuid) => replace({ name: 'carddetail', todoUuid })}
           onOpenAcct={({ book, memo, todoUuid, date }) =>
             push({ name: 'acctbookdetail', date: date || null, entry: null, book, typeCodes: [], zero: false, initialMemo: memo, linkTodo: todoUuid })}
         />
@@ -115,7 +116,7 @@ function App() {
           onBack={back}
           onOpenEntry={(date = null, entry = null, book = null, typeCodes = [], zero = false) =>
             push({ name: 'acctbookdetail', date, entry, book, typeCodes, zero })}
-          onOpenSettings={(book = null) => push({ name: 'acctsettings', book })}
+          onOpenSettings={(book = null) => push({ name: 'acctsettings', book, tab: 'books' })}
           onQuickNav={(name) => replace({ name })}
         />
       )}
@@ -135,6 +136,7 @@ function App() {
       )}
       {screen.name === 'acctsettings' && (
         <AcctSettings
+          initialTab={screen.tab}
           onBack={back}
         />
       )}

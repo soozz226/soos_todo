@@ -3,8 +3,13 @@ import { Capacitor } from "@capacitor/core";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAcctBookCodes, fetchAcctEntriesByTodo } from "../../api/acctApi";
 import CheckListModal from "../../components/todo/CheckListModal";
+import WinCheckModal from "../../components/todo/WinCheckModal";
+import DoneConfirmModal from "../../components/todo/DoneConfirmModal";
+import { findDoneStatus } from "../../constants/entryTypes";
 import CheckListItemRepeatPicker from "../../components/todo/CheckListItemRepeatPicker";
 import SvgIcon from "../../components/SvgIcon";
+import { refreshNotifications } from "../../utils/notify";
+import { cardPosition } from "../../utils/cardPosition";
 
 import {
     fetchToDoStatusCodes,
@@ -52,7 +57,7 @@ const fileIcon = (name = "") => {
     return "📎";
 };
 
-function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
+function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCreated }) {
     const { data: card, loading } = useFetch(
         () => (todoUuid ? fetchToDoCardDetail(todoUuid) : Promise.resolve(emptyCard)),
         [todoUuid]
@@ -80,6 +85,8 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
 
     // 편집 데이터 (사용자가 실제로 수정하는 대상)
     const [localCard, setLocalCard] = useState(emptyCard);
+    // 화면에 남은 채로 저장한 뒤의 비교 기준 (없으면 처음 불러온 card)
+    const [savedCard, setSavedCard] = useState(null);
     const isNew = !localCard.todo_uuid;
     const [openDropdown, setOpenDropdown] = useState(null);
     const [lightbox, setLightbox] = useState(null);
@@ -97,6 +104,8 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
 
     const [isDirty, setIsDirty] = useState(false);
     const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+    const [showDoneConfirm, setShowDoneConfirm] = useState(false);
+    const [winCheckTarget, setWinCheckTarget] = useState(null); // { gid, item }
 
     const isDirtyRef = useRef(false);
     useEffect(() => { isDirtyRef.current = isDirty; }, [isDirty]);
@@ -175,6 +184,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
     };
 
     const activeStatusInfo = status?.find((s) => s.code_cdid === localCard.todo_stat);
+    const doneStatus = findDoneStatus(status);
     const activeTagInfo = tags?.find((t) => t.code_cdid === localCard.todo_tags);
     const activeSubInfo = subs?.find((s) => s.code_cdid === localCard.todo_subs);
 
@@ -322,8 +332,25 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
         setIsDirty(true);
     };
 
+    // 체크 상태 반영 + 이번 체크로 모두 완료되면 완료 전환 여부를 물어봄
+    const applyItemDone = (groupId, itemId, patch) => {
+        updateItem(groupId, itemId, patch);
+
+        const isAllDone = patch.item_done && localCard.todo_chck
+            .flatMap((g) => g.todo_chck_item)
+            .every((it) => it.item_uuid === itemId || it.item_done);
+        if (isAllDone && doneStatus && localCard.todo_stat !== doneStatus.code_cdid) {
+            setShowDoneConfirm(true);
+        }
+    };
+
     const toggleItemDone = (groupId, itemId, item) => {
-        updateItem(groupId, itemId, { item_done: !item.item_done });
+        // 추첨·선착순 항목을 체크할 때는 당첨여부부터 선택
+        if (!item.item_done && item.item_type && item.item_type !== "실패") {
+            setWinCheckTarget({ gid: groupId, item });
+            return;
+        }
+        applyItemDone(groupId, itemId, { item_done: !item.item_done });
     };
 
     // 날짜 모달 확인 시 (item_type, item_rslt로 저장)
@@ -401,7 +428,9 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
     }));
 
     /* ── 저장 / 삭제 ── */
-    const handleSave = async () => {
+    // goBack: true 이면 저장 후 이전 화면으로 (뒤로가기 팝업에서 저장할 때)
+    const handleSave = async ({ goBack = false } = {}) => {
+        const baseCard = savedCard || card;
         if (!localCard.todo_name?.trim()) {
             alert("제목을 입력해주세요");
             return;
@@ -417,7 +446,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
             };
     
             if (!isNew) {
-                const removedBlocks = (card?.todo_file || []).filter(
+                const removedBlocks = (baseCard?.todo_file || []).filter(
                     (orig) => !(localCard.todo_file || []).some((b) => b.file_uuid === orig.file_uuid)
                 );
                 for (const removed of removedBlocks) {
@@ -451,20 +480,36 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
     
             setLocalCard((prev) => ({ ...prev, todo_file: finalFileBlocks }));
     
+            let createdUuid = null;
             if (isNew) {
                 const created = await createTodo(payload);
+                createdUuid = created.todo_uuid;
                 await saveTodoFile(created.todo_uuid, finalFileBlocks, []);
                 await saveTodoChck(created.todo_uuid, localCard.todo_chck, []);
                 await saveTodoAlarm(created.todo_uuid, localCard.todo_alrm || [], []);   // 추가
             } else {
                 await updateTodo(localCard.todo_uuid, payload);
-                await saveTodoFile(localCard.todo_uuid, finalFileBlocks, card?.todo_file || []);
-                await saveTodoChck(localCard.todo_uuid, localCard.todo_chck, card?.todo_chck || []);
-                await saveTodoAlarm(localCard.todo_uuid, localCard.todo_alrm || [], card?.todo_alrm || []);   // 추가
+                await saveTodoFile(localCard.todo_uuid, finalFileBlocks, baseCard?.todo_file || []);
+                await saveTodoChck(localCard.todo_uuid, localCard.todo_chck, baseCard?.todo_chck || []);
+                await saveTodoAlarm(localCard.todo_uuid, localCard.todo_alrm || [], baseCard?.todo_alrm || []);   // 추가
             }
             setIsDirty(false);
             isDirtyRef.current = false;
-            onBack();
+            // Card List 로 돌아가면 저장한 상태의 탭에서 이 카드를 보여줌
+            cardPosition.status = payload.todo_stat;
+            cardPosition.cardId = createdUuid || localCard.todo_uuid;
+            if (goBack) {
+                onBack();
+                return;
+            }
+            refreshNotifications(); // 화면에 남으므로 알림을 바로 다시 예약
+            if (createdUuid) {
+                onCreated(createdUuid); // 새 카드는 저장된 카드 화면으로 교체
+            } else {
+                const saved = { ...localCard, todo_file: finalFileBlocks };
+                setSavedCard(saved);
+                setLocalCard(saved);
+            }
         } catch (err) {
             console.error("저장 실패:", err);
         } finally {
@@ -1295,6 +1340,31 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
             </div>
         )}
 
+        {/* 추첨·선착순 항목 체크 시 당첨여부 팝업 */}
+        {winCheckTarget && (
+            <WinCheckModal
+                item={{ title: winCheckTarget.item.item_name, entryType: winCheckTarget.item.item_type }}
+                onClose={() => setWinCheckTarget(null)}
+                onConfirm={(won) => {
+                    const patch = won === null ? { item_done: true } : { item_done: true, item_rslt: won ? "O" : "X" };
+                    applyItemDone(winCheckTarget.gid, winCheckTarget.item.item_uuid, patch);
+                    setWinCheckTarget(null);
+                }}
+            />
+        )}
+
+        {/* 체크리스트 전체 완료 시 상태 전환 팝업 */}
+        {showDoneConfirm && (
+            <DoneConfirmModal
+                cardName={localCard.todo_name}
+                onClose={() => setShowDoneConfirm(false)}
+                onConfirm={() => {
+                    handleChange("todo_stat", doneStatus.code_cdid);
+                    setShowDoneConfirm(false);
+                }}
+            />
+        )}
+
         {/* 뒤로가기 시 저장 확인 팝업 */}
         {showLeaveConfirm && (
             <div className="modal-overlay" onClick={() => setShowLeaveConfirm(false)} style={{ zIndex: 500 }}>
@@ -1332,7 +1402,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct }) {
                             onClick={() => {
                                 setShowLeaveConfirm(false);
                                 isDirtyRef.current = false;
-                                handleSave();
+                                handleSave({ goBack: true });
                             }}
                             style={{
                                 flex: 1,

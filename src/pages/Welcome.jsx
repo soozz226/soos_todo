@@ -33,6 +33,12 @@ function Welcome({ onNavigate, onUser }) {
         <span className="chevron">›</span>
     </div>
 
+    <div className="list-item" onClick={() => onNavigate("acctsettings")}>
+        <div className="li-icon" style={{ background: "#e8ebf2", color: "#4b5563" }}><SvgIcon.Settings /></div>
+        <div className="li-text"><div className="li-type">Admin</div><div className="li-name">Settings</div></div>
+        <span className="chevron">›</span>
+    </div>
+
     </div>
   )
 }

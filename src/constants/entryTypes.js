@@ -40,3 +40,7 @@ export const entryBadgeText = (type, result) => `${type}${result === "O" ? "O" :
  */
 export const entryTypeOptionClassName = (id, active) =>
 `entry-type-option${active ? ` active${id ? ` ${entryTypeModifier(id)}` : ""}` : ""}`;
+
+/** 상태 코드 목록에서 완료 상태 찾기 */
+export const findDoneStatus = (list) =>
+    list?.find((s) => ["done", "완료"].includes(s.code_cdnm?.trim().toLowerCase()));
