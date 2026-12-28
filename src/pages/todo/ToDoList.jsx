@@ -8,6 +8,7 @@ import { QuickNav } from "../../components/FloatingBtn";
 import Loading from "../../components/Loading";
 import Header from "../../components/Header";
 import WinCheckModal from "../../components/todo/WinCheckModal";
+import DateNav from "../../components/DateNav";
 import CalendarPicker from "../../components/CalendarPicker";
 
 function Calendar({ selectedDate, onSelect, onClose, dateItemMap }) {
@@ -113,7 +114,7 @@ function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav })
   }, {});
 
   return (
-    <div style={{ maxWidth: "var(--app-max-w, 100%)", margin: "0 auto", minHeight: "100vh", background: "#f0f2f7", display: "flex", flexDirection: "column", fontFamily: "inherit",}}>
+    <div style={{ maxWidth: "var(--app-max-w, 100%)", margin: "0 auto", minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column", fontFamily: "inherit",}}>
 
       {showCalendar && (
         <Calendar selectedDate={selectedDate} onSelect={setSelectedDate} onClose={() => setShowCalendar(false)} dateItemMap={dateItemMap} />
@@ -140,23 +141,14 @@ function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav })
         <>
 
       {/* 날짜 네비게이션 */}
-      <div style={{ background: "#fff", borderBottom: "1px solid #e5e7eb", padding: "14px 20px", display: "flex", alignItems: "center", justifyContent: "space-between" }}>
-        <div onClick={prevDay} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", borderRadius: 10, background: "#f0f2f7", fontSize: 20, color: "#1e2a3a" }}>‹</div>
-
-        <div onClick={() => setShowCalendar(true)} style={{ textAlign: "center", cursor: "pointer" }}>
-          <div style={{ fontSize: 17, fontWeight: 700, color: "#1e2a3a", display: "flex", alignItems: "center", gap: 6 }}>
-            {fmtDisplay(selectedDate)}
-            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#9ca3af" strokeWidth="2">
-              <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-            </svg>
-          </div>
-          {isToday
-            ? <div style={{ fontSize: 11, color: "#4a8ef5", fontWeight: 600, marginTop: 3 }}>오늘</div>
-            : <div style={{ fontSize: 11, color: "#9ca3af", marginTop: 3 }}>탭하여 날짜 선택</div>}
-        </div>
-
-        <div onClick={nextDay} style={{ width: 36, height: 36, display: "flex", alignItems: "center", justifyContent: "center", cursor: "pointer", borderRadius: 10, background: "#f0f2f7", fontSize: 20, color: "#1e2a3a" }}>›</div>
-      </div>
+      <DateNav
+        label={fmtDisplay(selectedDate)}
+        sub={isToday ? "오늘" : "탭하여 날짜 선택"}
+        highlight={isToday}
+        onPrev={prevDay}
+        onNext={nextDay}
+        onPick={() => setShowCalendar(true)}
+      />
 
       {/* 진행률 */}
       {dailyItems.length > 0 && (

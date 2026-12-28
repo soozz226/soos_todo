@@ -49,7 +49,7 @@ function FilterPill({ label, active, activeColor, onClick }) {
     );
 }
 
-function CardList({ onBack, onUser, onOpenCard, onQuickNav, onOpenSettings }) {
+function CardList({ onBack, onUser, onOpenCard, onQuickNav }) {
     
     // 카드
     const { data: cards, loading: isSyncing, reload: sync } = useFetch(fetchToDoCards, [], "todo-cards");
@@ -134,11 +134,7 @@ function CardList({ onBack, onUser, onOpenCard, onQuickNav, onOpenSettings }) {
 
 return (
     <div className="board-screen">
-        <Header title="Card List" user={onUser} onBack={onBack} isSyncing={isSyncing} onSync={sync}>
-            <div className="hdr-btn" onClick={onOpenSettings} title="분류 설정">
-                <SvgIcon.Settings />
-            </div>
-        </Header>
+        <Header title="Card List" user={onUser} onBack={onBack} isSyncing={isSyncing} onSync={sync} />
 
         <div className="status-tabs">
         {status.map(s => (

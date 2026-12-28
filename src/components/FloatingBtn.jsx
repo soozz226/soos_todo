@@ -1,12 +1,12 @@
 // src/components/FloatingBtn.jsx
 // 화면 아래 떠 있는 동그란 버튼 모음
 //  - QuickNav : 왼쪽 아래 바로가기 버튼 (CardList / ToDoList / AccountBook 공통)
-//               버튼 중심에서 12시 · 1시 반 · 3시 방향으로 메뉴 버튼이 펼쳐짐 (글자 없이 아이콘만)
+//               버튼 중심에서 12시 · 1시 · 2시 · 3시 방향으로 메뉴 버튼이 펼쳐짐 (글자 없이 아이콘만)
 //               현재 화면 버튼은 모서리에 작은 체크 배지가 붙음
 //  - QuickAdd : 오른쪽 아래 + 버튼 (CardList / AccountBook 공통)
 // 색·크기·그림자는 아래 상수를 같이 쓰므로 여기만 고치면 둘 다 바뀜
 import { useState } from "react";
-import { Plus, LayoutList, ListChecks, Wallet, LayoutGrid, X, Check } from "lucide-react";
+import { Plus, LayoutList, ListChecks, Wallet, LayoutGrid, X, Check, Settings } from "lucide-react";
 
 const COLOR = "#4a8ef5";                          // 파란색
 const SHADOW = "0 4px 12px rgba(74,142,245,0.4)"; // 파란 그림자
@@ -14,14 +14,15 @@ const MAIN = 56;   // 큰 버튼 크기 (QuickNav 바로가기 버튼, QuickAdd 
 
 /* ────────────────── QuickNav (왼쪽 아래 바로가기) ────────────────── */
 const MINI = 44;   // 메뉴 버튼 크기
-const RADIUS = 76; // 버튼 중심에서 메뉴 버튼 중심까지 거리
+const RADIUS = 100; // 버튼 중심에서 메뉴 버튼 중심까지 거리
 const LEFT = 24;   // 화면 왼쪽 여백
 
 // angle: 12시 방향이 0도, 시계 방향으로 증가 (0 = 12시, 45 = 1시 반, 90 = 3시)
 const ITEMS = [
   { name: "cardlist", label: "카드 리스트", Icon: LayoutList, angle: 0 },
-  { name: "todolist", label: "ToDo 리스트", Icon: ListChecks, angle: 45 },
-  { name: "acctbook", label: "가계부", Icon: Wallet, angle: 90 },
+  { name: "todolist", label: "ToDo 리스트", Icon: ListChecks, angle: 30 },
+  { name: "acctbook", label: "가계부", Icon: Wallet, angle: 60 },
+  { name: "settings", label: "설정", Icon: Settings, angle: 90 },
 ];
 
 // current: 지금 보고 있는 화면 이름, onNavigate(name): 이동 함수, bottom: 버튼 아래 여백(px)

@@ -60,8 +60,12 @@ function App() {
   const openCardDetail = (todoUuid = null) =>
     push({ name: 'carddetail', todoUuid });
 
+  // 왼쪽 아래 바로가기: 설정은 뒤로 돌아올 수 있게 쌓고, 나머지 화면은 교체
+  const quickNav = (settingsTab) => (name) =>
+    name === 'settings' ? push({ name: 'acctsettings', tab: settingsTab }) : replace({ name });
+
   if (session === undefined) {
-    return <div style={{ minHeight: "100vh", background: "#f0f2f7" }} />;
+    return <div style={{ minHeight: "100vh", background: "var(--bg)" }} />;
   }
   if (!session) {
     return (
@@ -81,7 +85,7 @@ function App() {
       )}
 
       {screen.name === 'cardlist' && (
-        <CardList onOpenSettings={() => push({ name: 'acctsettings', tab: 'tags' })} onBack={back} onUser={user} onOpenCard={openCardDetail} onQuickNav={(name) => replace({ name })} />
+        <CardList onBack={back} onUser={user} onOpenCard={openCardDetail} onQuickNav={quickNav('tags')} />
       )}
 
       {screen.name === 'todolist' && (
@@ -90,7 +94,7 @@ function App() {
         onUser={user}
         onOpenCard={openCardDetail}
         onNavigateOverdue={() => push({ name: 'overdue' })}
-        onQuickNav={(name) => replace({ name })}
+        onQuickNav={quickNav('tags')}
       />
       )}
 
@@ -114,10 +118,10 @@ function App() {
       {screen.name === 'acctbook' && (
         <AccountBook
           onBack={back}
+          onUser={user}
           onOpenEntry={(date = null, entry = null, book = null, typeCodes = [], zero = false) =>
             push({ name: 'acctbookdetail', date, entry, book, typeCodes, zero })}
-          onOpenSettings={(book = null) => push({ name: 'acctsettings', book, tab: 'books' })}
-          onQuickNav={(name) => replace({ name })}
+          onQuickNav={quickNav('books')}
         />
       )}
 

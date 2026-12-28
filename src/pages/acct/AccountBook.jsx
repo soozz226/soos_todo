@@ -9,6 +9,8 @@ import { YearMonthPickerModal } from "../../components/CalendarPicker";
 import AcctDayModal from "../../components/acct/AcctDayModal";
 import AcctCarryModal from "../../components/acct/AcctCarryModal";
 import AcctIncomeTab from "../../components/acct/AcctIncomeTab";
+import Header from "../../components/Header";
+import DateNav from "../../components/DateNav";
 import SvgIcon from "../../components/SvgIcon";
 
 const TYPE_FLAG = { A001: "B", A002: "C" }; // 수입: B, 지출: C
@@ -31,18 +33,18 @@ const loadYM = () => {
 
 const TABS = [
   { id: "calendar", label: "달력" },
-  { id: "budget", label: "예산" },
-  { id: "ledger", label: "가계부" },
+  { id: "budget", label: "정산" },
 ];
 
 const MONTHS_NUM = (m) => `${m + 1}월`;
 
-function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
+function AccountBook({ onBack, onUser, onOpenEntry, onQuickNav }) {
   const [calYear, setCalYear] = useState(() => loadYM().y);      // ← 교체
   const [calMonth, setCalMonth] = useState(() => loadYM().m);    // ← 교체
   const [activeTab, setActiveTab] = useState("calendar");
   const [selectedDate, setSelectedDate] = useState(null);
   const [isYearMonthOpen, setIsYearMonthOpen] = useState(false);
+  const [isBookOpen, setIsBookOpen] = useState(false); // 헤더의 가계부 선택 시트
   const [isZeroOpen, setIsZeroOpen] = useState(false);   // ← 기존 줄
 
   // ↓ 새로 추가
@@ -116,9 +118,20 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
     fetchAcctEntriesRange(fmtDate(gridStartDate), fmtDate(gridEndDate), book), [calYear, calMonth, book], "acct-entries"
   );
 
-  const { data: books } = useFetch(() => fetchAcctBookCodes(), [], "acct-books");
+  const { data: books, reload: reloadBooks } = useFetch(() => fetchAcctBookCodes(), [], "acct-books");
 
-  const { data: typeCodes } = useFetch(() => fetchAcctCodes(), [], "acct-codes");
+  const { data: typeCodes, reload: reloadCodes } = useFetch(() => fetchAcctCodes(), [], "acct-codes");
+
+  // 헤더의 동기화 버튼
+  const [isSyncing, setIsSyncing] = useState(false);
+  const handleSync = async () => {
+    setIsSyncing(true);
+    try {
+      await Promise.all([sync(), reloadBooks(), reloadCodes()]);
+    } finally {
+      setIsSyncing(false);
+    }
+  };
 
   // 내역의 acct_type 코드로 acct_code에서 이름/아이콘을 찾음
   const resolveType = (e) => {
@@ -202,39 +215,30 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
     else goNextMonth();          // 왼쪽으로 스와이프 → 다음달
   };
 
-  const lastDayOfMonth = new Date(calYear, calMonth + 1, 0).getDate();
+  const isThisMonth = calYear === new Date().getFullYear() && calMonth === new Date().getMonth();
   const todayStr = fmtDate(new Date());
+
+  const currentBook = (books || []).find((b) => b[BOOK_CODE_KEY] === book);
+  const currentColor = currentBook?.[BOOK_COLOR_KEY];
 
   return (
     <div className="board-screen">
 
     {/* 상단 타이틀 */}
-    <div style={{ padding: "12px 20px 10px", display: "flex", alignItems: "center", gap: 4, background: "#ffffff" }}>
-      <div className="hdr-btn" onClick={onBack} style={{ marginLeft: -8 }}>←
-      </div>
-
-      <div>
-        <div onClick={() => setIsYearMonthOpen(true)} style={{ cursor: "pointer" }}>
-          <span style={{ fontSize: 16, fontWeight: 700, color: "#1e2a3a" }}>{calYear}년 {MONTHS_NUM(calMonth)}</span>
+    <Header title="Account Book" user={onUser} onBack={onBack} isSyncing={isSyncing} onSync={handleSync}
+      titleExtra={
+        <div
+          onClick={() => setIsBookOpen(true)}
+          style={{ display: "flex", alignItems: "center", gap: 5, maxWidth: 130, padding: "3px 10px", borderRadius: "var(--radius-pill)", background: "#f0f2f7", cursor: "pointer", fontSize: 12, fontWeight: 600, color: "#6b7280" }}
+        >
+          <span style={{ width: 8, height: 8, borderRadius: "50%", flexShrink: 0, background: currentColor || "#d1d5db" }} />
+          <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
+            {currentBook?.[BOOK_NAME_KEY] || "가계부"}
+          </span>
+          <span style={{ fontSize: 12, color: "#9ca3af" }}>⌄</span>
         </div>
-        <div style={{
-          display: "inline-block", marginTop: 4,
-          background: "#eef3ff", color: "#6b7280", fontSize: 10, fontWeight: 600,
-          padding: "2px 10px", borderRadius: 100,
-        }}>
-          {`${String(calMonth+1).padStart(2,"0")}.01 ~ ${String(calMonth+1).padStart(2,"0")}.${String(lastDayOfMonth).padStart(2,"0")}`}
-        </div>
-      </div>
-
-      <div
-        className="hdr-btn"
-        onClick={() => onOpenSettings && onOpenSettings(book)}
-        style={{ marginLeft: "auto", marginRight: -8 }}
-      >
-        <SvgIcon.Settings />
-      </div>
-    </div>
-<div style={{ height: 1, background: "#e5e7eb" }} />
+      }
+    />
       {/* 3탭 (언더라인 스타일) */}
       <div style={{ display: "flex", marginTop: 0 ,background: "#ffffff"}}>
         {TABS.map(t => (
@@ -263,6 +267,21 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
 
       {activeTab === "calendar" && (
         <>
+          {/* 월 이동 (좌우로 밀어도 이동) */}
+          <DateNav
+            label={`${calYear}년 ${MONTHS_NUM(calMonth)}`}
+            sub={
+              <span style={{ display: "inline-block", background: "#eef3ff", color: isThisMonth ? "#4a8ef5" : "#6b7280", fontSize: 10, fontWeight: 600, padding: "2px 10px", borderRadius: 100 }}>
+                {`${String(calMonth + 1).padStart(2, "0")}.01 ~ ${String(calMonth + 1).padStart(2, "0")}.${new Date(calYear, calMonth + 1, 0).getDate()}`}
+              </span>
+            }
+            highlight={isThisMonth}
+            onPrev={goPrevMonth}
+            onNext={goNextMonth}
+            onPick={() => setIsYearMonthOpen(true)}
+            onTouchStart={onTouchStart}
+            onTouchEnd={onTouchEnd}
+          />
           {/* 요약 카드 */}
           <div style={{ padding: "12px 12px 10px" ,background: "#f5f6f8" }}>
             <div style={{ display: "flex" }}>
@@ -419,8 +438,16 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
         <AcctIncomeTab books={books || []} initialYear={calYear} />
       )}
 
-      {activeTab === "ledger" && (
-        <div className="acct-book-list">
+      <QuickNav current="acctbook" onNavigate={onQuickNav} />
+
+      {/* 플로팅 + 버튼 */}
+      <QuickAdd onClick={() => openEntry(selectedDate)} />
+
+      {/* 가계부 선택 시트 */}
+      {isBookOpen && (
+        <div className="modal-overlay" onClick={() => setIsBookOpen(false)} style={{ zIndex: 200 }}>
+          <div className="modal-sheet" onClick={(e) => e.stopPropagation()} style={{ maxHeight: "70vh", overflowY: "auto" }}>
+            <div className="acct-book-list" style={{ minHeight: "auto", borderRadius: "20px 20px 0 0" }}>
           {(books || []).length === 0 ? (
             <div className="acct-book-empty">등록된 가계부가 없어요</div>
           ) : (
@@ -433,7 +460,7 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
                 <div
                   key={code}
                   className={`acct-book-item ${selected ? "active" : ""}`}
-                  onClick={() => { selectBook(code); setActiveTab("calendar"); }}
+                  onClick={() => { selectBook(code); setIsBookOpen(false); }}
                 >
                   <div
                     className="acct-book-circle"
@@ -450,12 +477,9 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
             })
           )}
         </div>
+          </div>
+        </div>
       )}
-
-      <QuickNav current="acctbook" onNavigate={onQuickNav} />
-
-      {/* 플로팅 + 버튼 */}
-      <QuickAdd onClick={() => openEntry(selectedDate)} />
 
       {isYearMonthOpen && (
         <YearMonthPickerModal

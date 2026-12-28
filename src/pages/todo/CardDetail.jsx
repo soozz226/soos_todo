@@ -7,6 +7,7 @@ import WinCheckModal from "../../components/todo/WinCheckModal";
 import DoneConfirmModal from "../../components/todo/DoneConfirmModal";
 import { findDoneStatus } from "../../constants/entryTypes";
 import CheckListItemRepeatPicker from "../../components/todo/CheckListItemRepeatPicker";
+import Header from "../../components/Header";
 import SvgIcon from "../../components/SvgIcon";
 import { refreshNotifications } from "../../utils/notify";
 import { cardPosition } from "../../utils/cardPosition";
@@ -577,11 +578,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
 
     return (
         <div className="detail-screen">
-        <div className="detail-hdr">
-            <div style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer" }} onClick={loading ? onBack : handleBackClick}>
-            <span style={{ fontSize: 20, color: "#1e2a3a" }}>←</span>
-            <span className="detail-hdr-title">Card Details</span>
-            </div>
+        <Header title="Card Details" onBack={loading ? onBack : handleBackClick}>
 
             {!loading && openDropdown && <div className="filter-backdrop" onClick={closeDropdown} />}
 
@@ -591,7 +588,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                     <div className="acct-d-del" onClick={handleDelete}>삭제</div>
                 </div>
             )}
-        </div>
+        </Header>
 
         {loading ? (
             <div

@@ -33,7 +33,7 @@ function Login() {
     };
 
     return (
-    <div style={{ minHeight: "100vh", background: "#f0f2f7", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 24px" }}>
+    <div style={{ minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column", justifyContent: "center", padding: "0 24px" }}>
         <div style={{ fontSize: 24, fontWeight: 700, color: "#1e2a3a", marginBottom: 6 }}>로그인</div>
         <div style={{ fontSize: 14, color: "#6b7280", marginBottom: 28 }}>soo's ToDo</div>
 

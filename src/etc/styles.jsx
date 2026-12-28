@@ -1,11 +1,17 @@
 /* ────────────────── Styles ────────────────── */
 const styles = `
+/* ── 공통 기준값: 색·둥글기를 바꿀 때는 여기부터 ── */
+:root {
+  --bg: #f5f6f8; --surface: #fff; --line: #e5e7eb;
+  --text: #1e2a3a; --text-sub: #6b7280; --primary: #4a8ef5; --danger: #d9463f;
+  --radius-s: 10px; --radius-m: 14px; --radius-l: 20px; --radius-pill: 100px;
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body { font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; }
-.app { background: #f0f2f7; min-height: 100vh; }
+.app { background: var(--bg); min-height: 100vh; }
 
 /* ── Welcome ── */
-.welcome-screen { max-width: 100%; margin: 0 auto; padding: 24px 20px; min-height: 100vh;background: #f0f2f7;  }
+.welcome-screen { max-width: 100%; margin: 0 auto; padding: 24px 20px; min-height: 100vh;background: var(--bg);  }
 .back-row { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; color: #1e2a3a; margin-bottom: 28px; cursor: pointer; }
 .workspace-row { display: flex; align-items: center; gap: 16px; margin-bottom: 32px; }
 .ws-icon-img { width: 100%; height: 100%; object-fit: cover; display: block; }
@@ -27,12 +33,12 @@ body { font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; }
 .li-type { font-size: 12px; color: #5b6472; }
 
 /* ── Board ── */
-.board-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background:#f5f6f8; }
-.board-hdr { background: #fff; padding: 16px 20px 12px; display: flex; align-items: center; gap: 10px; border-bottom: 1px solid #e5e7eb; }
-.board-hdr-left { flex: 1; }
+.board-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; display: flex; flex-direction: column; background:var(--bg); }
+.board-hdr { background: var(--surface); min-height: 68px; padding: 10px 12px; display: flex; align-items: center; gap: 4px; border-bottom: 1px solid var(--line); }
+.board-hdr-left { flex: 1; min-width: 0; padding: 0 4px; }
 .board-sub { font-size: 12px; color: #6b7280; }
-.board-ttl { font-size: 20px; font-weight: 700; color: #1e2a3a; }
-.hdr-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #1e2a3a; cursor: pointer; border-radius: 8px; transition: background .15s; }
+.board-ttl { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--text); }
+.hdr-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #1e2a3a; cursor: pointer; border-radius: var(--radius-s); transition: background .15s; flex-shrink: 0; }
 .hdr-btn:hover { background: #f0f2f7; }
 .hdr-btn.syncing { pointer-events: none; opacity: .6; }
 .hdr-btn.syncing svg { animation: spin .8s linear infinite; }
@@ -108,7 +114,7 @@ flex-shrink: 0;
 }
 
 /* ── Create Card ── */
-.create-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; background: #f5f6fa; display: flex; flex-direction: column; }
+.create-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
 .create-hdr { background: #f5f6fa; padding: 16px 20px; display: flex; align-items: center; justify-content: space-between; }
 .create-cancel { font-size: 16px; color: #4a8ef5; cursor: pointer; }
 .create-heading { font-size: 17px; font-weight: 700; color: #1e2a3a; }
@@ -141,10 +147,8 @@ flex-shrink: 0;
 .chip:hover { background: #f5f6fa; }
 
 /* ── Card Details ── */
-.detail-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; background: #f5f6fa; overflow-y: auto; }
-.detail-hdr { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; background: #f5f6fa; }
-.detail-hdr-title { font-size: 17px; font-weight: 700; color: #1e2a3a; }
-.detail-body { padding: 0 20px 40px; }
+.detail-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; background: var(--bg); overflow-y: auto; }
+.detail-body { padding: 16px 20px 40px; }
 .detail-card-title { font-size: 24px; font-weight: 700; color: #1e2a3a; margin-bottom: 16px; line-height: 1.3; }
 .detail-card-title-input { font-size: 22px; font-weight: 700; color: #1e2a3a; border: none; outline: none; background: transparent; font-family: inherit; width: 100%; margin-bottom: 16px; line-height: 1.3; }
 .detail-meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
@@ -338,13 +342,10 @@ background: #fef2f2;
 /* ────────────────── 가계부 (Account Book) ────────────────── */
 
 /* ── 상세 화면: 공통 ── */
-.acct-detail { --acct-accent: #d9463f; --acct-accent-bg: #fdeeed; background: #f5f6f8; display: flex; flex-direction: column; min-height: 100vh; }
+.acct-detail { --acct-accent: #d9463f; --acct-accent-bg: #fdeeed; background: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }
 .acct-detail.is-in { --acct-accent: #2e9e4f; --acct-accent-bg: #e8f6ed; }
-.acct-d-hdr { display: flex; align-items: center; gap: 4px; padding: 12px 16px 8px; background: #f5f6f8; }
-.acct-d-ttl { flex: 1; font-size: 16px; font-weight: 700; color: #1e2a3a; }
 .acct-d-copy { font-size: 14px; font-weight: 600; color: #4a8ef5; padding: 6px 8px; cursor: pointer; }
 .acct-d-del { font-size: 14px; font-weight: 600; color: #d9463f; padding: 6px 8px; cursor: pointer; }
-.acct-d-del-space { width: 40px; }
 .acct-d-body { flex: 1; padding: 8px 20px 24px; }
 
 /* ── 상세 화면: 수입 / 지출 토글 ── */
@@ -509,7 +510,7 @@ background: #fef2f2;
 .acct-phrase-text { flex: 1; min-width: 0; font-size: 15px; font-weight: 700; color: #1e2a3a; }
 
 /* ── 상세 화면: 문구 추가/삭제 페이지 ── */
-.acct-pm { position: fixed; inset: 0; z-index: 250; display: flex; flex-direction: column; background: #f5f6f8; }
+.acct-pm { position: fixed; inset: 0; z-index: 250; display: flex; flex-direction: column; background: var(--bg); }
 .acct-pm-add { display: flex; gap: 8px; padding: 8px 20px 14px; }
 .acct-pm-input { flex: 1; min-width: 0; height: 46px; border: 0; outline: 0; border-radius: 12px; background: #fff; padding: 0 14px; font-size: 15px; font-weight: 600; color: #1e2a3a; box-shadow: 0 1px 2px rgba(30, 42, 58, .05); }
 .acct-pm-input::placeholder { color: #c4c9d4; font-weight: 500; }
@@ -524,7 +525,7 @@ background: #fef2f2;
 .acct-pm-empty { padding: 40px 0; text-align: center; font-size: 13px; color: #9ca3af; }
 
 /* ── 설정 화면 (위쪽 2단 탭 + 내용) ── */
-.acct-set { background: #f5f6f8; }
+.acct-set { background: var(--bg); }
 .acct-set-layout { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .acct-set-groups { display: flex; margin: 0 12px 10px; padding: 4px; background: #e6e9f0; border-radius: 12px; }
 .acct-set-group { flex: 1; text-align: center; padding: 10px 0; border-radius: 9px; font-size: 15px; font-weight: 700; color: #6b7280; cursor: pointer; }

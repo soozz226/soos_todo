@@ -71,7 +71,7 @@ function OverdueScreen({ onBack, onOpenCard, onUser }) {
   };
 
   return (
-    <div style={{ maxWidth: "var(--app-max-w, 100%)", margin: "0 auto", minHeight: "100vh", background: "#f0f2f7", display: "flex", flexDirection: "column", fontFamily: "inherit" }}>
+    <div style={{ maxWidth: "var(--app-max-w, 100%)", margin: "0 auto", minHeight: "100vh", background: "var(--bg)", display: "flex", flexDirection: "column", fontFamily: "inherit" }}>
 
       {winCheckTarget && (
         <WinCheckModal

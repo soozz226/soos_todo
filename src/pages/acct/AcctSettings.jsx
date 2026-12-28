@@ -6,6 +6,7 @@ import AcctTypeSettings from "./AcctTypeSettings";
 import AcctPhraseSettings from "./AcctPhraseSettings";
 import AcctTagSettings from "./AcctTagSettings";
 import TodoCodeSettings from "../todo/TodoCodeSettings";
+import Header from "../../components/Header";
 import SvgIcon from "../../components/SvgIcon";
 
 function AcctSettings({ book, initialTab = "tags", onBack }) {
@@ -26,18 +27,7 @@ function AcctSettings({ book, initialTab = "tags", onBack }) {
 
     return (
     <div className="board-screen acct-set">
-        <div className="acct-d-hdr">
-            <div
-                className="acct-d-ttl"
-                style={{ paddingLeft: 4, display: "flex", alignItems: "center", gap: 8 }}
-            >
-                <SvgIcon.Settings />
-                <span>설정</span>
-            </div>
-            <div className="hdr-btn" onClick={onBack} aria-label="닫기">
-                <SvgIcon.Close />
-            </div>
-        </div>
+        <Header title={<><SvgIcon.Settings /><span>설정</span></>} onClose={onBack} />
 
         <div className="acct-set-layout">
             {/* 1단: 카드 / 가계부 */}

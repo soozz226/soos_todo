@@ -4,6 +4,7 @@ import { insertAcctEntry, updateAcctEntry, deleteAcctEntry, fetchAcctCodes } fro
 import CalendarPicker from "../../components/CalendarPicker";
 import AcctPhraseSettings from "./AcctPhraseSettings"; // 설정 화면의 문구 탭과 같은 컴포넌트
 import AcctTagSettings from "./AcctTagSettings"; // 설정 화면의 태그 탭과 같은 컴포넌트
+import Header from "../../components/Header";
 import SvgIcon from "../../components/SvgIcon";
 
 const WEEK = ["일", "월", "화", "수", "목", "금", "토"];
@@ -179,20 +180,14 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
   return (
     <div className={`board-screen acct-detail ${isIn ? "is-in" : "is-out"}`}>
-      <div className="acct-d-hdr">
-        <div className="hdr-btn" onClick={onBack}>
-        <SvgIcon.Back />
-        </div>
-        <div className="acct-d-ttl">{isCopy ? "내역 복사" : isEdit ? "내역 수정" : "내역 추가"}</div>
+      <Header title={isCopy ? "내역 복사" : isEdit ? "내역 수정" : "내역 추가"} onBack={onBack}>
         {isEdit ? (
           <>
             <div className="acct-d-copy" onClick={handleCopy}>복사</div>
             <div className="acct-d-del" onClick={handleDelete}>삭제</div>
           </>
-        ) : (
-          <div className="acct-d-del-space" />
-        )}
-      </div>
+        ) : null}
+      </Header>
 
       <div className="acct-d-body">
         {/* 지출 / 수입 */}
@@ -345,36 +340,14 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
       {phraseManageOpen && (
         <div className="acct-pm">
-          <div className="acct-d-hdr">
-            <div
-              className="acct-d-ttl"
-              style={{ paddingLeft: 4, display: "flex", alignItems: "center", gap: 6 }}
-            >
-              <SvgIcon.Settings />
-              <span>자주 쓰는 문구 관리</span>
-            </div>
-            <div className="hdr-btn" onClick={closePhraseManager} aria-label="닫기">
-            <SvgIcon.Close />
-            </div>
-          </div>
+          <Header title={<><SvgIcon.Settings /><span>자주 쓰는 문구 관리</span></>} onClose={closePhraseManager} />
           <AcctPhraseSettings book={book} />
         </div>
       )}
 
       {tagManageOpen && (
         <div className="acct-pm">
-          <div className="acct-d-hdr">
-            <div
-              className="acct-d-ttl"
-              style={{ paddingLeft: 4, display: "flex", alignItems: "center", gap: 6 }}
-            >
-              <SvgIcon.Settings />
-              <span>태그 관리</span>
-            </div>
-            <div className="hdr-btn" onClick={closeTagManager} aria-label="닫기">
-              <SvgIcon.Close />
-            </div>
-          </div>
+          <Header title={<><SvgIcon.Settings /><span>태그 관리</span></>} onClose={closeTagManager} />
           <AcctTagSettings book={book} />
         </div>
       )}
