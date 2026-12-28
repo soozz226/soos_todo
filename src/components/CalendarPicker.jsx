@@ -16,7 +16,7 @@ import { fmtDate, buildWeeks } from "../utils/dateUtils";
 import { WEEK_LABELS, MONTHS } from "../constants/entryTypes";
 
 /* ────────────────── 연/월 선택 ────────────────── */
-export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onConfirm }) {
+export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onConfirm, yearOnly = false }) {
     const [year, setYear] = useState(initialYear);
     const [month, setMonth] = useState(initialMonth);
 
@@ -24,7 +24,7 @@ export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onCon
     const goNextYear = () => setYear(y => y + 1);
 
     const today = new Date();
-    const isTodaySelected = year === today.getFullYear() && month === today.getMonth();
+    const isTodaySelected = year === today.getFullYear() && (yearOnly || month === today.getMonth());
 
     const goToday = () => {
         setYear(today.getFullYear());
@@ -45,7 +45,7 @@ export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onCon
                     <div style={{ margin: "0 auto 10px" }} />
 
                     <div style={{ fontSize: 15, fontWeight: 700, color: "#1e2a3a", marginBottom: 20, textAlign: "left" }}>
-                        연/월 선택
+                        {yearOnly ? "연도 선택" : "연/월 선택"}
                     </div>
 
                     {/* 연도 선택 */}
@@ -65,12 +65,13 @@ export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onCon
                                 cursor: "pointer",
                             }}
                         >
-                            오늘로 이동
+                            {yearOnly ? "올해로 이동" : "오늘로 이동"}
                         </div>
                     )}
                     {isTodaySelected && <div style={{ marginBottom: 20 }} />}
 
                     {/* 월 선택 (4x3 그리드) */}
+                    {!yearOnly && (
                     <div style={{ display: "grid", gridTemplateColumns: "repeat(4, 1fr)", gap: 8, marginBottom: 24 }}>
                         {MONTHS.map((label, idx) => (
                             <div
@@ -89,6 +90,7 @@ export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onCon
                             </div>
                         ))}
                     </div>
+                    )}
 
                     <div onClick={handleConfirm}
                         style={{ width: "100%", padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 16, fontWeight: 700, cursor: "pointer",

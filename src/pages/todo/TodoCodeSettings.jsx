@@ -8,7 +8,7 @@ const COLORS = [
     ["#fdecec", "#d9463f"], ["#ede7f6", "#6a3eb5"], ["#f3f4f6", "#4b5563"],
 ];
 
-function TodoCodeSettings({ flag }) {
+function TodoCodeSettings({ flag, syncKey, track }) {
     const [tags, setTags] = useState([]);
     const [subs, setSubs] = useState([]);
     const [picked, setRoot] = useState(null); // 소분류 탭에서 선택한 대분류
@@ -18,15 +18,16 @@ function TodoCodeSettings({ flag }) {
 
     useEffect(() => {
         let alive = true;
-        Promise.all([fetchToDoTagCodes(), fetchToDoSubCodes()])
+        const request = Promise.all([fetchToDoTagCodes(), fetchToDoSubCodes()])
             .then(([t, s]) => {
                 if (!alive) return;
                 setTags(t);
                 setSubs(s);
             })
             .catch((err) => console.error("분류 불러오기 실패:", err));
+        track?.(request);
         return () => { alive = false; };
-    }, []);
+    }, [syncKey]);
 
     useEffect(() => { setText(""); }, [flag]);
 

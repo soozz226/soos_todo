@@ -141,6 +141,7 @@ function App() {
       {screen.name === 'acctsettings' && (
         <AcctSettings
           initialTab={screen.tab}
+          onUser={user}
           onBack={back}
         />
       )}

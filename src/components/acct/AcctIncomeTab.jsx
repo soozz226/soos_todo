@@ -3,6 +3,9 @@ import { useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAcctProfitByYear } from "../../api/acctApi";
 import Loading from "../Loading";
+import DateNav from "../DateNav";
+import { YearMonthPickerModal } from "../CalendarPicker";
+import { useSwipe } from "../../hooks/useSwipe";
 
 const won = (n) => `${n > 0 ? "+" : ""}${n.toLocaleString()}원`;
 const tone = (n) => (n < 0 ? " neg" : "");
@@ -10,6 +13,11 @@ const sum = (list) => list.reduce((s, e) => s + e.acct_amnt, 0);
 
 function AcctIncomeTab({ books = [], initialYear }) {
   const [year, setYear] = useState(initialYear);
+  const [isPickerOpen, setIsPickerOpen] = useState(false);
+  const goPrevYear = () => setYear((y) => y - 1);
+  const goNextYear = () => setYear((y) => y + 1);
+  const swipe = useSwipe(goPrevYear, goNextYear);
+  const isThisYear = year === new Date().getFullYear();
   const { data: rows, loading } = useFetch(() => fetchAcctProfitByYear(year), [year], "acct-profit");
 
   // 가계부별 합계 (내역이 있는 가계부만)
@@ -37,13 +45,22 @@ function AcctIncomeTab({ books = [], initialYear }) {
     ));
 
   return (
-    <div className="acct-inc">
-      <div className="acct-inc-year">
-        <div className="acct-cal-nav" onClick={() => setYear((y) => y - 1)}>‹</div>
-        <span>{year}년</span>
-        <div className="acct-cal-nav" onClick={() => setYear((y) => y + 1)}>›</div>
-      </div>
-
+    <>
+    {/* 연도 이동 (좌우로 밀어도 이동) */}
+    <DateNav
+      label={`${year}년`}
+      sub={
+        <span style={{ display: "inline-block", background: "#eef3ff", color: isThisYear ? "#4a8ef5" : "#6b7280", fontSize: 10, fontWeight: 600, padding: "2px 10px", borderRadius: 100 }}>
+          01.01 ~ 12.31
+        </span>
+      }
+      highlight={isThisYear}
+      onPrev={goPrevYear}
+      onNext={goNextYear}
+      onPick={() => setIsPickerOpen(true)}
+      {...swipe}
+    />
+    <div className="acct-inc" {...swipe} style={{ flex: 1, touchAction: "pan-y" }}>
       {loading ? (
         <Loading />
       ) : months.length === 0 ? (
@@ -70,6 +87,17 @@ function AcctIncomeTab({ books = [], initialYear }) {
         </>
       )}
     </div>
+
+    {isPickerOpen && (
+      <YearMonthPickerModal
+        yearOnly
+        initialYear={year}
+        initialMonth={0}
+        onClose={() => setIsPickerOpen(false)}
+        onConfirm={(y) => setYear(y)}
+      />
+    )}
+    </>
   );
 }
 

@@ -39,7 +39,7 @@ export function ColorRow({ value, onPick }) {
   );
 }
 
-function AcctBookSettings() {
+function AcctBookSettings({ syncKey, track }) {
   const [books, setBooks] = useState([]);
   const [text, setText] = useState("");
   const [color, setColor] = useState("");       // 새 가계부용 배경색
@@ -48,11 +48,12 @@ function AcctBookSettings() {
 
   useEffect(() => {
     let alive = true;
-    fetchAcctBookCodes()
+    const request = fetchAcctBookCodes()
       .then((data) => alive && setBooks(data))
       .catch((err) => console.error("가계부 불러오기 실패:", err));
+    track?.(request);
     return () => { alive = false; };
-  }, []);
+  }, [syncKey]);
 
   const add = async () => {
     const name = text.trim();

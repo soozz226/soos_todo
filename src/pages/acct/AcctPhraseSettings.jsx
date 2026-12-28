@@ -6,7 +6,7 @@ const NAME_KEY = "code_cdnm";
 const PHRASE_FLAG = "D";
 const BOOK_KEY = "acct_selected_book"; // AccountBook.jsx 에서 선택한 가계부를 저장하는 키와 같아야 함
 
-function AcctPhraseSettings({ book }) {
+function AcctPhraseSettings({ book, syncKey, track }) {
   const [rows, setRows] = useState([]);   // 모든 가계부의 문구
   const [books, setBooks] = useState([]); // 가계부 목록
   const [sel, setSel] = useState(book || localStorage.getItem(BOOK_KEY) || null); // 선택한 가계부 코드
@@ -15,7 +15,7 @@ function AcctPhraseSettings({ book }) {
 
   useEffect(() => {
     let alive = true;
-    Promise.all([fetchAcctCodes(), fetchAcctBookCodes()])
+    const request = Promise.all([fetchAcctCodes(), fetchAcctBookCodes()])
       .then(([codes, bookRows]) => {
         if (!alive) return;
         setRows(codes.filter((c) => c.code_flag === PHRASE_FLAG));
@@ -24,8 +24,9 @@ function AcctPhraseSettings({ book }) {
         setSel((prev) => (prev && bookRows.some((b) => b[CODE_KEY] === prev) ? prev : bookRows[0]?.[CODE_KEY] ?? null));
       })
       .catch((err) => console.error("문구 불러오기 실패:", err));
+    track?.(request);
     return () => { alive = false; };
-  }, []);
+  }, [syncKey]);
 
   const isCommon = (p) => !p.code_root?.length;
   const visible = rows.filter((p) => isCommon(p) || (sel && p.code_root.includes(sel)));

@@ -11,7 +11,7 @@ const NAME_KEY = "code_cdnm";
 const BOOK_KEY = "acct_selected_book"; // AccountBook.jsx 에서 선택한 가계부를 저장하는 키와 같아야 함
 const TYPE_FLAG = { A001: "B", A002: "C" }; // 수입: B, 지출: C
 
-function AcctTypeSettings({ book }) {
+function AcctTypeSettings({ book, syncKey, track }) {
     const [rows, setRows] = useState([]);   // 수입/지출 항목 전체
     const [books, setBooks] = useState([]); // 가계부 목록
     const [sel, setSel] = useState(book || localStorage.getItem(BOOK_KEY) || null); // 선택한 가계부 코드
@@ -26,7 +26,7 @@ function AcctTypeSettings({ book }) {
 
     useEffect(() => {
     let alive = true;
-    Promise.all([fetchAcctCodes(), fetchAcctBookCodes()])
+    const request = Promise.all([fetchAcctCodes(), fetchAcctBookCodes()])
         .then(([codes, bookRows]) => {
         if (!alive) return;
         setRows(codes.filter((c) => c.code_flag === "B" || c.code_flag === "C"));
@@ -34,13 +34,16 @@ function AcctTypeSettings({ book }) {
         setSel((prev) => (prev && bookRows.some((b) => b[CODE_KEY] === prev) ? prev : bookRows[0]?.[CODE_KEY] ?? null));
         })
         .catch((err) => console.error("항목 불러오기 실패:", err));
+    track?.(request);
     return () => { alive = false; };
-    }, []);
+    }, [syncKey]);
 
     const flag = TYPE_FLAG[io];
     const isCommon = (t) => !t.code_root?.length;
     const rowKey = (t) => `${t.code_flag}-${t[CODE_KEY]}`;
-    const visible = rows.filter((t) => t.code_flag === flag && (isCommon(t) || (sel && t.code_root.includes(sel))));
+    const listOf = (f) => rows.filter((t) => t.code_flag === f && (isCommon(t) || (sel && t.code_root.includes(sel))));
+    const visible = listOf(flag);
+    const countOf = (f) => listOf(f).length;
 
     const add = async () => {
     const name = text.trim();
@@ -117,12 +120,6 @@ function AcctTypeSettings({ book }) {
         ))}
         </div>
 
-        {/* 수입 / 지출 */}
-        <div className="acct-d-seg">
-        <div className={`acct-d-seg-btn in ${io === "A001" ? "active" : ""}`} onClick={() => setIo("A001")}>수입</div>
-        <div className={`acct-d-seg-btn out ${io === "A002" ? "active" : ""}`} onClick={() => setIo("A002")}>지출</div>
-        </div>
-
         {/* 새 항목 추가 */}
         <div className="acct-pm-add">
         <button
@@ -146,6 +143,15 @@ function AcctTypeSettings({ book }) {
 
         {/* 항목 목록 */}
         <div className="acct-pm-list">
+        {/* 수입 / 지출 (항목 개수 표시) */}
+        <div className="acct-type-tabs">
+            {[["A001", "in", "수입"], ["A002", "out", "지출"]].map(([id, cls, label]) => (
+            <div key={id} className={`acct-type-tab ${cls} ${io === id ? "active" : ""}`} onClick={() => setIo(id)}>
+                {label} {countOf(TYPE_FLAG[id])}
+            </div>
+            ))}
+        </div>
+
         {visible.length === 0 ? (
             <div className="acct-pm-empty">등록된 항목이 없어요</div>
         ) : (

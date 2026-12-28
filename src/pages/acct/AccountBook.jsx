@@ -1,5 +1,6 @@
-import { useState, useRef, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { useFetch } from "../../hooks/useFetch";
+import { useSwipe } from "../../hooks/useSwipe";
 import { fetchAcctEntriesRange, fetchAcctBookCodes, fetchAcctCodes, moveAcctEntries,
   insertAcctEntry, updateAcctEntry, deleteAcctEntry, fetchAcctCarryBase } from "../../api/acctApi";
 import { fmtDate, buildWeeks } from "../../utils/dateUtils";
@@ -194,26 +195,7 @@ function AccountBook({ onBack, onUser, onOpenEntry, onQuickNav }) {
   const goPrevMonth = () => { if (calMonth === 0) { setCalMonth(11); setCalYear(y => y - 1); } else setCalMonth(m => m - 1); };
   const goNextMonth = () => { if (calMonth === 11) { setCalMonth(0); setCalYear(y => y + 1); } else setCalMonth(m => m + 1); };
 
-  const touchRef = useRef(null);
-
-  const onTouchStart = (e) => {
-    const t = e.touches[0];
-    touchRef.current = { x: t.clientX, y: t.clientY };
-  };
-
-  const onTouchEnd = (e) => {
-    if (!touchRef.current) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchRef.current.x;
-    const dy = t.clientY - touchRef.current.y;
-    touchRef.current = null;
-
-    // 가로로 충분히 움직였고, 세로 스크롤이 아닐 때만
-    if (Math.abs(dx) < 50 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
-
-    if (dx > 0) goPrevMonth();   // 오른쪽으로 스와이프 → 이전달
-    else goNextMonth();          // 왼쪽으로 스와이프 → 다음달
-  };
+  const { onTouchStart, onTouchEnd } = useSwipe(goPrevMonth, goNextMonth);
 
   const isThisMonth = calYear === new Date().getFullYear() && calMonth === new Date().getMonth();
   const todayStr = fmtDate(new Date());

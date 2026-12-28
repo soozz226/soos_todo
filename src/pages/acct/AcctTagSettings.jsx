@@ -5,7 +5,7 @@ import { ColorRow } from "./AcctBookSettings";
 
 const BOOK_KEY = "acct_selected_book";
 
-function AcctTagSettings({ book }) {
+function AcctTagSettings({ book, syncKey, track }) {
     const [rows, setRows] = useState([]);
     const [books, setBooks] = useState([]);
     const [sel, setSel] = useState(book || localStorage.getItem(BOOK_KEY) || null);
@@ -16,7 +16,7 @@ function AcctTagSettings({ book }) {
 
     useEffect(() => {
         let alive = true;
-        Promise.all([fetchAcctCodes(), fetchAcctBookCodes()])
+        const request = Promise.all([fetchAcctCodes(), fetchAcctBookCodes()])
             .then(([codes, bookRows]) => {
                 if (!alive) return;
                 setRows(codes.filter((c) => c.code_flag === "E"));
@@ -24,8 +24,9 @@ function AcctTagSettings({ book }) {
                 setSel((prev) => (prev && bookRows.some((b) => b.code_cdid === prev) ? prev : bookRows[0]?.code_cdid ?? null));
             })
             .catch((err) => console.error("태그 불러오기 실패:", err));
+        track?.(request);
         return () => { alive = false; };
-    }, []);
+    }, [syncKey]);
 
     const visible = rows.filter((t) => t.code_root?.includes(sel));
 

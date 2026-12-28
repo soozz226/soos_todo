@@ -527,7 +527,7 @@ background: #fef2f2;
 /* ── 설정 화면 (위쪽 2단 탭 + 내용) ── */
 .acct-set { background: var(--bg); }
 .acct-set-layout { flex: 1; display: flex; flex-direction: column; min-height: 0; }
-.acct-set-groups { display: flex; margin: 0 12px 10px; padding: 4px; background: #e6e9f0; border-radius: 12px; }
+.acct-set-groups { display: flex; margin: 16px 12px 12px; padding: 4px; background: #e6e9f0; border-radius: 12px; }
 .acct-set-group { flex: 1; text-align: center; padding: 10px 0; border-radius: 9px; font-size: 15px; font-weight: 700; color: #6b7280; cursor: pointer; }
 .acct-set-group.active { background: #fff; color: #1e2a3a; box-shadow: 0 1px 3px rgba(30, 42, 58, .12); }
 .acct-set-tabs { display: flex; gap: 22px; padding: 0 20px; border-bottom: 1px solid #e5e7eb; }
@@ -543,7 +543,12 @@ background: #fef2f2;
 .acct-pm-book { flex-shrink: 0; padding: 7px 12px; border-radius: 100px; background: #fff; font-size: 13px; font-weight: 600; color: #6b7280; box-shadow: 0 1px 2px rgba(30, 42, 58, .05); white-space: nowrap; cursor: pointer; }
 .acct-pm-book.active { background: #4a8ef5; color: #fff; }
 .acct-pm .acct-pm-books { padding: 8px 20px 12px; }
-.acct-set-panel .acct-d-seg { margin: 0 12px 12px; }
+/* 상세 항목 설정: 목록 카드 머리글의 수입/지출 탭 */
+.acct-type-tabs { display: flex; margin: 0 -12px; }
+.acct-type-tab { flex: 1; text-align: center; padding: 13px 0; background: #f0f2f7; font-size: 14px; font-weight: 600; color: #9ca3af; cursor: pointer; }
+.acct-type-tab.active { background: #fff; font-weight: 700; }
+.acct-type-tab.in.active { color: #2e9e4f; }
+.acct-type-tab.out.active { color: #d9463f; }
 
 /* 가계부 설정 화면 상세항목 아이콘 부분 */
 /* ── 항목 아이콘 ── */
