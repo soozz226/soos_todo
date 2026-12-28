@@ -1,4 +1,3 @@
-
 import { useState, useRef, useEffect } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAcctEntriesRange, fetchAcctBookCodes, fetchAcctCodes, moveAcctEntries,
@@ -9,6 +8,7 @@ import { QuickNav, QuickAdd } from "../../components/FloatingBtn";
 import { YearMonthPickerModal } from "../../components/CalendarPicker";
 import AcctDayModal from "../../components/acct/AcctDayModal";
 import AcctCarryModal from "../../components/acct/AcctCarryModal";
+import AcctIncomeTab from "../../components/acct/AcctIncomeTab";
 import SvgIcon from "../../components/SvgIcon";
 
 const TYPE_FLAG = { A001: "B", A002: "C" }; // 수입: B, 지출: C
@@ -416,7 +416,7 @@ function AccountBook({ onBack, onOpenEntry, onOpenSettings, onQuickNav }) {
       )}
 
       {activeTab === "budget" && (
-        <div style={{ padding: 60, textAlign: "center", color: "#9ca3af" }}>예산 화면 준비중</div>
+        <AcctIncomeTab books={books || []} initialYear={calYear} />
       )}
 
       {activeTab === "ledger" && (

@@ -446,6 +446,18 @@ background: #fef2f2;
 .acct-cal-today-btn { font-size: 14px; font-weight: 600; color: #4a8ef5; padding: 8px; cursor: pointer; }
 .acct-cal-close-btn { font-size: 14px; font-weight: 600; color: #9ca3af; padding: 8px; cursor: pointer; }
 
+/* ── 예산 탭: 월별 수입 ── */
+.acct-inc { padding: 12px 16px 96px; }
+.acct-inc-year { display: flex; align-items: center; justify-content: center; gap: 12px; margin-bottom: 8px; font-size: 16px; font-weight: 700; color: #1e2a3a; }
+.acct-inc-card { background: #fff; border-radius: 16px; padding: 14px 16px; margin-bottom: 10px; box-shadow: 0 1px 2px rgba(30, 42, 58, .05); }
+.acct-inc-head { display: flex; justify-content: space-between; align-items: center; font-size: 15px; font-weight: 700; color: #1e2a3a; }
+.acct-inc-total { color: #2e9e4f; }
+.acct-inc-total.neg, .acct-inc-amt.neg { color: #d9463f; }
+.acct-inc-row { display: flex; align-items: center; gap: 8px; padding-top: 10px; font-size: 13px; color: #6b7280; }
+.acct-inc-dot { width: 10px; height: 10px; flex-shrink: 0; border-radius: 50%; }
+.acct-inc-name { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.acct-inc-amt { font-weight: 600; color: #1e2a3a; }
+
 /* ── 가계부 선택 탭 ── */
 .acct-book-list { display: flex; flex-direction: column; gap: 10px; padding: 16px; background: #f5f6f8; min-height: 60vh; }
 .acct-book-item { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #fff; border-radius: 14px; border: 1.5px solid transparent; box-shadow: 0 1px 2px rgba(30, 42, 58, .05); cursor: pointer; }

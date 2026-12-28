@@ -136,6 +136,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
     }, [card]);
 
     const sharedDone = useRef(false);
+    const failedRef = useRef(null); // 저장이 중간에 실패한 카드 uuid (다시 저장할 때 이어서 저장)
     useEffect(() => {
         if (loading || Array.isArray(card) || sharedDone.current || !sharedFiles?.length) return;
         sharedDone.current = true;
@@ -438,6 +439,9 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
     
         setSaving(true);
         try {
+            // 직전 저장이 실패했으면, 서버에 실제로 저장된 상태를 다시 읽어 그 기준으로 저장
+            const targetId = failedRef.current || localCard.todo_uuid;
+            const original = failedRef.current ? await fetchToDoCardDetail(failedRef.current) : targetId ? baseCard : null;
             const payload = {
                 todo_name: localCard.todo_name,
                 todo_stat: localCard.todo_stat,
@@ -445,8 +449,8 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                 todo_subs: localCard.todo_subs || null,
             };
     
-            if (!isNew) {
-                const removedBlocks = (baseCard?.todo_file || []).filter(
+            if (targetId) {
+                const removedBlocks = (original?.todo_file || []).filter(
                     (orig) => !(localCard.todo_file || []).some((b) => b.file_uuid === orig.file_uuid)
                 );
                 for (const removed of removedBlocks) {
@@ -465,14 +469,19 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                     const publicUrl = await uploadTodoFile(b._file, path);
                     if (b.file_cont?.startsWith("blob:")) URL.revokeObjectURL(b.file_cont);
                     const { _file, ...rest } = b;
-                    finalFileBlocks.push({ ...rest, file_cont: publicUrl, file_path: path, file_upld: true });
+                    const uploaded = { ...rest, file_cont: publicUrl, file_path: path, file_upld: true };
+                    finalFileBlocks.push(uploaded);
+                    // 뒤에서 실패해도 같은 파일을 다시 올리지 않도록 바로 반영
+                    setLocalCard((prev) => ({ ...prev, todo_file: prev.todo_file.map((x) => (x.file_uuid === b.file_uuid ? uploaded : x)) }));
                 } else if (b._copySrc) {
                     // 복사 대기 중인 파일 — 이제 실제로 Storage에서 복제
                     const ext = b._copySrc.split(".").pop();
                     const newPath = `${b.file_uuid}.${ext}`;
                     const publicUrl = await copyTodoFile(b._copySrc, newPath);
                     const { _copySrc, ...rest } = b;
-                    finalFileBlocks.push({ ...rest, file_cont: publicUrl, file_path: newPath, file_upld: true });
+                    const copied = { ...rest, file_cont: publicUrl, file_path: newPath, file_upld: true };
+                    finalFileBlocks.push(copied);
+                    setLocalCard((prev) => ({ ...prev, todo_file: prev.todo_file.map((x) => (x.file_uuid === b.file_uuid ? copied : x)) }));
                 } else {
                     finalFileBlocks.push(b);
                 }
@@ -480,19 +489,14 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
     
             setLocalCard((prev) => ({ ...prev, todo_file: finalFileBlocks }));
     
-            let createdUuid = null;
-            if (isNew) {
-                const created = await createTodo(payload);
-                createdUuid = created.todo_uuid;
-                await saveTodoFile(created.todo_uuid, finalFileBlocks, []);
-                await saveTodoChck(created.todo_uuid, localCard.todo_chck, []);
-                await saveTodoAlarm(created.todo_uuid, localCard.todo_alrm || [], []);   // 추가
-            } else {
-                await updateTodo(localCard.todo_uuid, payload);
-                await saveTodoFile(localCard.todo_uuid, finalFileBlocks, baseCard?.todo_file || []);
-                await saveTodoChck(localCard.todo_uuid, localCard.todo_chck, baseCard?.todo_chck || []);
-                await saveTodoAlarm(localCard.todo_uuid, localCard.todo_alrm || [], baseCard?.todo_alrm || []);   // 추가
-            }
+            const createdUuid = isNew ? targetId || (await createTodo(payload)).todo_uuid : null;
+            const id = createdUuid || targetId;
+            failedRef.current = id;
+            if (targetId) await updateTodo(id, payload);
+            await saveTodoFile(id, finalFileBlocks, original?.todo_file || []);
+            await saveTodoChck(id, localCard.todo_chck, original?.todo_chck || []);
+            await saveTodoAlarm(id, localCard.todo_alrm || [], original?.todo_alrm || []);
+            failedRef.current = null;
             setIsDirty(false);
             isDirtyRef.current = false;
             // Card List 로 돌아가면 저장한 상태의 탭에서 이 카드를 보여줌
@@ -512,6 +516,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
             }
         } catch (err) {
             console.error("저장 실패:", err);
+            window.alert("저장에 실패했어요. 이 화면에서 다시 저장해 주세요.");
         } finally {
             setSaving(false);
         }
@@ -564,6 +569,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
         onBack();
         } catch (err) {
         console.error("삭제 실패:", err);
+        window.alert("삭제에 실패했어요. 잠시 후 다시 시도해 주세요.");
         }
     };
 

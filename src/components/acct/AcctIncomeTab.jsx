@@ -1,0 +1,76 @@
+// 가계부 '예산' 탭 — 모든 가계부의 월별 수익(수입 - 지출)
+import { useState } from "react";
+import { useFetch } from "../../hooks/useFetch";
+import { fetchAcctProfitByYear } from "../../api/acctApi";
+import Loading from "../Loading";
+
+const won = (n) => `${n > 0 ? "+" : ""}${n.toLocaleString()}원`;
+const tone = (n) => (n < 0 ? " neg" : "");
+const sum = (list) => list.reduce((s, e) => s + e.acct_amnt, 0);
+
+function AcctIncomeTab({ books = [], initialYear }) {
+  const [year, setYear] = useState(initialYear);
+  const { data: rows, loading } = useFetch(() => fetchAcctProfitByYear(year), [year], "acct-profit");
+
+  // 가계부별 합계 (내역이 있는 가계부만)
+  const byBook = (list) =>
+    books
+      .map((b) => ({ ...b, list: list.filter((e) => e.acct_book === b.code_cdid) }))
+      .filter((b) => b.list.length > 0)
+      .map((b) => ({ ...b, total: sum(b.list) }));
+
+  // 지금 있는 가계부의 내역만 합산
+  const valid = rows.filter((e) => books.some((b) => b.code_cdid === e.acct_book));
+
+  // 12월부터, 내역이 있는 달만
+  const months = Array.from({ length: 12 }, (_, i) => 12 - i)
+    .map((m) => ({ m, list: valid.filter((e) => Number(e.acct_date.slice(5, 7)) === m) }))
+    .filter((x) => x.list.length > 0);
+
+  const bookRows = (list) =>
+    byBook(list).map((b) => (
+      <div key={b.code_cdid} className="acct-inc-row">
+        <span className="acct-inc-dot" style={{ background: b.code_color || "#d8dce5" }} />
+        <span className="acct-inc-name">{b.code_cdnm}</span>
+        <span className={`acct-inc-amt${tone(b.total)}`}>{won(b.total)}</span>
+      </div>
+    ));
+
+  return (
+    <div className="acct-inc">
+      <div className="acct-inc-year">
+        <div className="acct-cal-nav" onClick={() => setYear((y) => y - 1)}>‹</div>
+        <span>{year}년</span>
+        <div className="acct-cal-nav" onClick={() => setYear((y) => y + 1)}>›</div>
+      </div>
+
+      {loading ? (
+        <Loading />
+      ) : months.length === 0 ? (
+        <div className="acct-book-empty">이 해에는 내역이 없어요</div>
+      ) : (
+        <>
+          <div className="acct-inc-card">
+            <div className="acct-inc-head">
+              <span>연간 수익</span>
+              <span className={`acct-inc-total${tone(sum(valid))}`}>{won(sum(valid))}</span>
+            </div>
+            {bookRows(valid)}
+          </div>
+
+          {months.map(({ m, list }) => (
+            <div key={m} className="acct-inc-card">
+              <div className="acct-inc-head">
+                <span>{m}월</span>
+                <span className={`acct-inc-total${tone(sum(list))}`}>{won(sum(list))}</span>
+              </div>
+              {bookRows(list)}
+            </div>
+          ))}
+        </>
+      )}
+    </div>
+  );
+}
+
+export default AcctIncomeTab;

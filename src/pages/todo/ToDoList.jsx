@@ -1,14 +1,13 @@
 import { useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
-import { fetchAllChckItems, updateChckItem, fetchToDoStatusCodes, updateTodo } from "../../api/todoApi";
+import { fetchAllChckItems, updateChckItem } from "../../api/todoApi";
 import { refreshNotifications } from "../../utils/notify";
 import { fmtDate as fmt, fmtDisplay } from "../../utils/dateUtils";
-import { entryBadgeClassName, entryBadgeText, findDoneStatus } from "../../constants/entryTypes";
+import { entryBadgeClassName, entryBadgeText } from "../../constants/entryTypes";
 import { QuickNav } from "../../components/FloatingBtn";
 import Loading from "../../components/Loading";
 import Header from "../../components/Header";
 import WinCheckModal from "../../components/todo/WinCheckModal";
-import DoneConfirmModal from "../../components/todo/DoneConfirmModal";
 import CalendarPicker from "../../components/CalendarPicker";
 
 function Calendar({ selectedDate, onSelect, onClose, dateItemMap }) {
@@ -29,9 +28,6 @@ function Calendar({ selectedDate, onSelect, onClose, dateItemMap }) {
 /* ────────────────── Daily ToDo Screen ────────────────── */
 function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav }) {
   const { data: cards, loading, reload: sync, } = useFetch(fetchAllChckItems, [], "todo-chck-all");
-  const { data: status } = useFetch(fetchToDoStatusCodes, [], "todo-status");
-  const doneStatus = findDoneStatus(status);
-  const [doneTarget, setDoneTarget] = useState(null); // 완료 전환을 물어볼 카드
   const [isSyncing, setIsSyncing] = useState(false);
 
   const handleSync = async () => {
@@ -94,20 +90,11 @@ function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav })
   const toggleItem = async (itemId, patch) => {
     try {
       await updateChckItem(itemId, patch);
-
-      // 이번 체크로 카드의 모든 항목(다른 날짜 포함)이 완료되면 완료 전환 여부를 물어봄
-      if (patch.item_done && doneStatus) {
-        const itemsOf = (c) => (c.todo_chck || []).flatMap((g) => g.todo_chck_item || []);
-        const card = allCards.find((c) => itemsOf(c).some((it) => it.item_uuid === itemId));
-        if (card && card.todo_stat !== doneStatus.code_cdid &&
-            itemsOf(card).every((it) => it.item_uuid === itemId || it.item_done)) {
-          setDoneTarget(card);
-        }
-      }
       sync();
       refreshNotifications(); // 체크 결과를 알림에 바로 반영
     } catch (err) {
       console.error("항목 업데이트 실패:", err);
+      window.alert("체크 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
     }
   };
 
@@ -140,23 +127,6 @@ function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav })
             const patch = won === null ? { item_done: true } : { item_done: true, item_rslt: won ? "O" : "X" };
             toggleItem(winCheckTarget.item_uuid, patch);
             setWinCheckTarget(null);
-          }}
-        />
-      )}
-
-      {doneTarget && (
-        <DoneConfirmModal
-          cardName={doneTarget.todo_name}
-          onClose={() => setDoneTarget(null)}
-          onConfirm={async () => {
-            setDoneTarget(null);
-            try {
-              await updateTodo(doneTarget.todo_uuid, { todo_stat: doneStatus.code_cdid });
-              sync();
-            } catch (err) {
-              console.error("완료 상태 변경 실패:", err);
-              window.alert("상태 변경에 실패했어요. 잠시 후 다시 시도해 주세요.");
-            }
           }}
         />
       )}

@@ -240,3 +240,26 @@ export async function countAcctEntriesByTag(cdid) {
     if (error) throw error;
     return count ?? 0;
 }
+
+// 모든 가계부의 한 해 수익용 내역 (이월, 보관금 제외, 지출은 음수) — 1000건 제한이 있어서 나눠서 가져옴
+export async function fetchAcctProfitByYear(year) {
+    const PAGE = 1000;
+    const rows = [];
+    for (let start = 0; ; start += PAGE) {
+        const { data, error } = await supabase
+            .from("soos_acct")
+            .select("acct_book, acct_date, acct_iofl, acct_amnt, acct_carry, acct_zero")
+            .gte("acct_date", `${year}-01-01`)
+            .lte("acct_date", `${year}-12-31`)
+            .order("acct_uuid")
+            .range(start, start + PAGE - 1);
+        if (error) throw error;
+        rows.push(
+            ...data
+                .filter((e) => !e.acct_carry && !e.acct_zero) // 달력의 '수익'과 같은 기준
+                .map((e) => ({ ...e, acct_amnt: e.acct_iofl === "A001" ? e.acct_amnt : -e.acct_amnt }))
+        );
+        if (data.length < PAGE) break;
+    }
+    return rows;
+}

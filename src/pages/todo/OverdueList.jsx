@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAllChckItems, updateChckItem } from "../../api/todoApi";
+import { refreshNotifications } from "../../utils/notify";
 import { fmtDate as fmt } from "../../utils/dateUtils";
 import { entryBadgeClassName, entryBadgeText } from "../../constants/entryTypes";
 import Loading from "../../components/Loading";
@@ -54,8 +55,10 @@ function OverdueScreen({ onBack, onOpenCard, onUser }) {
     try {
       await updateChckItem(itemId, patch);
       sync();
+      refreshNotifications(); // 체크 결과를 알림에 바로 반영
     } catch (err) {
       console.error("항목 업데이트 실패:", err);
+      window.alert("체크 저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
     }
   };
 
