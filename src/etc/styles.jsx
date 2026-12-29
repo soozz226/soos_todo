@@ -44,6 +44,13 @@ body { font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; }
 .board-ttl { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 700; color: var(--text); }
 .hdr-btn { width: 36px; height: 36px; display: flex; align-items: center; justify-content: center; font-size: 20px; color: #1e2a3a; cursor: pointer; border-radius: var(--radius-s); transition: background .15s; flex-shrink: 0; }
 .hdr-btn:hover { background: #f0f2f7; }
+/* 디테일 화면 헤더 (Header 의 plain) */
+.board-hdr.plain { background: var(--bg); border-bottom: none; }
+.board-hdr.plain .hdr-btn svg { width: 20px; height: 20px; }
+.board-hdr.plain .hdr-btn.copy svg { width: 18px; height: 18px; } /* 복사 그림이 칸을 더 꽉 채워서 작게 */
+.board-hdr.plain .hdr-btn:hover { background: var(--surface); }
+.hdr-btn.copy { color: #4a8ef5; }
+.hdr-btn.danger { color: #d9463f; }
 .hdr-btn.syncing { pointer-events: none; opacity: .6; }
 .hdr-btn.syncing svg { animation: spin .8s linear infinite; }
 @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -350,8 +357,6 @@ background: #fef2f2;
 /* ── 상세 화면: 공통 ── */
 .acct-detail { --acct-accent: #d9463f; --acct-accent-bg: #fdeeed; background: var(--bg); display: flex; flex-direction: column; min-height: 100vh; }
 .acct-detail.is-in { --acct-accent: #2e9e4f; --acct-accent-bg: #e8f6ed; }
-.acct-d-copy { font-size: 14px; font-weight: 600; color: #4a8ef5; padding: 6px 8px; cursor: pointer; }
-.acct-d-del { font-size: 14px; font-weight: 600; color: #d9463f; padding: 6px 8px; cursor: pointer; }
 .acct-d-body { flex: 1; padding: 8px 20px 24px; }
 
 /* ── 상세 화면: 수입 / 지출 토글 ── */

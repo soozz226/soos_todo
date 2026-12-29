@@ -2,7 +2,7 @@
 import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect } from "react";
 import { fetchAcctCodes, fetchAcctBookCodes, insertAcctTag, updateAcctType, deleteAcctType, countAcctEntriesByTag } from "../../api/acctApi";
-import { ColorRow } from "./AcctBookSettings";
+import { ColorButton, ColorRow, ColorNum } from "../../components/ColorPicker";
 
 const BOOK_KEY = "acct_selected_book";
 
@@ -91,6 +91,7 @@ function AcctTagSettings({ book, syncKey, track }) {
             </div>
 
             <div className="acct-pm-add" style={{ flexWrap: "wrap" }}>
+                <ColorButton color={color} onClick={() => setPalette(palette === "new" ? null : "new")} />
                 <input
                     className="acct-pm-input"
                     placeholder="추가할 태그 이름"
@@ -100,7 +101,7 @@ function AcctTagSettings({ book, syncKey, track }) {
                     onKeyDown={(e) => { if (e.key === "Enter") add(); }}
                 />
                 <button className="acct-pm-addbtn" disabled={!text.trim() || !sel || busy} onClick={add}>추가</button>
-                <ColorRow value={color} onPick={setColor} />
+                {palette === "new" && <ColorRow value={color} onPick={(c) => { setColor(c); setPalette(null); }} />}
             </div>
 
             <div className="acct-pm-list">
@@ -108,13 +109,8 @@ function AcctTagSettings({ book, syncKey, track }) {
                 {visible.map((t, i) => (
                     <div key={t.code_cdid}>
                         <div className="acct-pm-item">
-                            <span className="acct-pm-num">{i + 1}</span>
-                            {/* 색 동그라미: 색 변경 / 이름: 이름 수정 */}
-                            <span
-                                onClick={() => setPalette(palette === t.code_cdid ? null : t.code_cdid)}
-                                title="색 변경"
-                                style={{ width: 22, height: 22, flexShrink: 0, borderRadius: 8, cursor: "pointer", background: t.code_color || "#f0f2f7" }}
-                            />
+                            {/* 번호: 색 변경 / 이름: 이름 수정 */}
+                            <ColorNum num={i + 1} color={t.code_color} onClick={() => setPalette(palette === t.code_cdid ? null : t.code_cdid)} />
                             <span className="acct-pm-text acct-pm-text-edit" onClick={() => rename(t)}>{t.code_cdnm}</span>
                             <span className="acct-pm-del" onClick={() => remove(t)}>삭제</span>
                         </div>

@@ -581,14 +581,14 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
 
     return (
         <div className="detail-screen">
-        <Header title="Card Details" onBack={loading ? onBack : handleBackClick}>
+        <Header plain title="Card Details" onBack={loading ? onBack : handleBackClick}>
 
             {!loading && openDropdown && <div className="filter-backdrop" onClick={closeDropdown} />}
 
             {!loading && !isNew && (
                 <div style={{ display: "flex" }}>
-                    <div className="acct-d-copy" onClick={handleCopyCard}>복사</div>
-                    <div className="acct-d-del" onClick={handleDelete}>삭제</div>
+                    <div className="hdr-btn copy" onClick={handleCopyCard} title="복사" aria-label="복사"><SvgIcon.Copy /></div>
+                    <div className="hdr-btn danger" onClick={handleDelete} title="삭제" aria-label="삭제"><SvgIcon.Trash /></div>
                 </div>
             )}
         </Header>

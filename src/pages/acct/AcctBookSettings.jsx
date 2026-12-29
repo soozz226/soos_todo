@@ -1,44 +1,11 @@
 import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect } from "react";
+import { ColorButton, ColorRow, ColorNum } from "../../components/ColorPicker";
 import { fetchAcctBookCodes, insertAcctBook, updateAcctType, deleteAcctBook, countAcctEntriesByBook } from "../../api/acctApi";
 
 const CODE_KEY = "code_cdid";
 const NAME_KEY = "code_cdnm";
 const BOOK_KEY = "acct_selected_book"; // AccountBook.jsx 에서 선택한 가계부를 저장하는 키와 같아야 함
-
-// 선택할 수 있는 파스텔 배경색 — 바꾸고 싶으면 여기만 고치면 됨
-const COLORS = ["#FCA5A5", "#FDBA74", "#FDE68A", "#BBF7D0", "#99F6E4", "#BAE6FD", "#C7D2FE", "#DDD6FE", "#FBCFE8"];
-const ON_COLOR = "#374151"; // 파스텔 배경 위에 올라가는 글자색
-
-// 색 고르는 한 줄 (새 가계부 / 기존 가계부 공용). "" = 색 없음
-export function ColorRow({ value, onPick }) {
-  return (
-    <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8, padding: "8px 4px", flexBasis: "100%" }}>
-      <div
-        onClick={() => onPick("")}
-        title="색 없음"
-        style={{
-          width: 24, height: 24, borderRadius: 8, boxSizing: "border-box",
-          border: `2px ${value ? "dashed" : "solid"} currentColor`,
-          opacity: value ? 0.4 : 1, cursor: "pointer",
-          display: "flex", alignItems: "center", justifyContent: "center", fontSize: 12,
-        }}
-      >
-        ✕
-      </div>
-      {COLORS.map((c) => (
-        <div
-          key={c}
-          onClick={() => onPick(c)}
-          style={{
-            width: 24, height: 24, borderRadius: 8, boxSizing: "border-box", background: c, cursor: "pointer",
-            border: value === c ? "2px solid currentColor" : "2px solid transparent",
-          }}
-        />
-      ))}
-    </div>
-  );
-}
 
 function AcctBookSettings({ syncKey, track }) {
   const [books, setBooks] = useState([]);
@@ -112,15 +79,7 @@ function AcctBookSettings({ syncKey, track }) {
     <>
       <div className="acct-pm-add" style={{ flexWrap: "wrap" }}>
         {/* 새 가계부 배경색 선택 버튼 */}
-        <button
-          type="button"
-          className="acct-pm-iconbtn"
-          onClick={() => setPalette(palette === "new" ? null : "new")}
-          title="배경색 선택"
-          style={color ? { background: color, borderColor: color, color: ON_COLOR } : undefined}
-        >
-          {color ? "" : "＋"}
-        </button>
+        <ColorButton color={color} onClick={() => setPalette(palette === "new" ? null : "new")} />
         <input
           className="acct-pm-input"
           type="text"
@@ -144,20 +103,7 @@ function AcctBookSettings({ syncKey, track }) {
             <div key={b[CODE_KEY]}>
               <div className="acct-pm-item">
                 {/* 번호 칸: 배경색이 칠해지고, 누르면 색 변경 */}
-                <span
-                  className="acct-pm-num"
-                  onClick={() => setPalette(palette === b[CODE_KEY] ? null : b[CODE_KEY])}
-                  title="배경색 변경"
-                  style={{
-                    cursor: "pointer",
-                    ...(b.code_color && {
-                      background: b.code_color, color: ON_COLOR, borderRadius: 8,
-                      minWidth: 24, height: 24, display: "inline-flex", alignItems: "center", justifyContent: "center",
-                    }),
-                  }}
-                >
-                  {i + 1}
-                </span>
+                <ColorNum num={i + 1} color={b.code_color} onClick={() => setPalette(palette === b[CODE_KEY] ? null : b[CODE_KEY])} />
                 <span className="acct-pm-text">{b[NAME_KEY]}</span>
                 <span className="acct-pm-del" onClick={() => remove(b)}>삭제</span>
               </div>

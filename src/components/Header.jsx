@@ -3,11 +3,12 @@
 //  - onBack : 왼쪽 뒤로가기 / onClose : 오른쪽 닫기(X)
 //  - user : 제목 위 작은 글씨 / below : 제목 아래 내용
 //  - children : 오른쪽 버튼들
+//  - plain : 디테일 화면용 (흰 바·밑줄 없이 화면 배경에 붙는 헤더)
 import SvgIcon from "./SvgIcon";
 
-function Header({ title, titleExtra, user, below, onBack, onClose, isSyncing, onSync, children }) {
+function Header({ title, titleExtra, user, below, onBack, onClose, isSyncing, onSync, plain, children }) {
   return (
-    <div className="board-hdr">
+    <div className={`board-hdr${plain ? " plain" : ""}`}>
       {onBack && (
         <div className="hdr-btn hdr-back" onClick={onBack} aria-label="뒤로가기">
           <SvgIcon.Back />

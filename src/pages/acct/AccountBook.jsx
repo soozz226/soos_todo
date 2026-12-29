@@ -22,7 +22,7 @@ const BOOK_KEY = "acct_selected_book";
 const BOOK_CODE_KEY = "code_cdid"; // acct_code의 코드 컬럼 (soos_acct.acct_book 에 저장되는 값)
 const BOOK_NAME_KEY = "code_cdnm"; // acct_code의 이름 컬럼
 const BOOK_COLOR_KEY = "code_color"; // 설정 화면에서 저장한 배경색
-const ON_COLOR = "#374151";          // 파스텔 배경 위 글자색 (AcctBookSettings와 동일)
+const ON_COLOR = "#374151";          // 파스텔 배경 위 글자색 (ColorPicker와 동일)
 
 const YM_KEY = "acct_selected_ym";
 

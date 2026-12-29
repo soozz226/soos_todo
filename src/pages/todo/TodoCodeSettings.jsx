@@ -1,13 +1,10 @@
 // 카드 대분류(T)·소분류(S) 관리 패널 — 설정 화면(AcctSettings)의 탭 안에 표시됨
 import { confirmDialog } from "../../components/ConfirmDialog";
-import { useState, useEffect } from "react";
+import { Fragment, useState, useEffect } from "react";
+import { COLORS, TEXT_COLORS, ColorButton, ColorRow, ColorNum } from "../../components/ColorPicker";
 import { fetchToDoTagCodes, fetchToDoSubCodes, insertToDoCode, updateToDoCode, deleteToDoCode, countToDosByCode } from "../../api/todoApi";
 
-// [배경색, 글자색] — 바꾸고 싶으면 여기만 고치면 됨
-const COLORS = [
-    ["#e8f1ff", "#2f6fd6"], ["#eaf6ec", "#2e7d46"], ["#fff3e0", "#b36a00"],
-    ["#fdecec", "#d9463f"], ["#ede7f6", "#6a3eb5"], ["#f3f4f6", "#4b5563"],
-];
+const fgOf = (bg) => TEXT_COLORS[COLORS.indexOf(bg)];
 
 function TodoCodeSettings({ flag, syncKey, track }) {
     const [tags, setTags] = useState([]);
@@ -16,6 +13,7 @@ function TodoCodeSettings({ flag, syncKey, track }) {
     const [text, setText] = useState("");
     const [color, setColor] = useState(0);
     const [busy, setBusy] = useState(false);
+    const [palette, setPalette] = useState(null); // null | "new"(새 대분류) | 대분류 코드(색 변경 중)
 
     useEffect(() => {
         let alive = true;
@@ -30,7 +28,7 @@ function TodoCodeSettings({ flag, syncKey, track }) {
         return () => { alive = false; };
     }, [syncKey]);
 
-    useEffect(() => { setText(""); }, [flag]);
+    useEffect(() => { setText(""); setPalette(null); }, [flag]);
 
     const root = tags.some((t) => t.code_cdid === picked) ? picked : tags[0]?.code_cdid ?? null;
     const isTag = flag === "T";
@@ -45,7 +43,7 @@ function TodoCodeSettings({ flag, syncKey, track }) {
             const row = await insertToDoCode({
                 code_flag: flag,
                 code_cdnm: text.trim(),
-                ...(isTag ? { code_bgcl: COLORS[color][0], code_fgcl: COLORS[color][1] } : { code_root: root }),
+                ...(isTag ? { code_bgcl: COLORS[color], code_fgcl: TEXT_COLORS[color] } : { code_root: root }),
             });
             setRows((prev) => [...prev, row]);
             setText("");
@@ -66,6 +64,18 @@ function TodoCodeSettings({ flag, syncKey, track }) {
         } catch (err) {
             console.error("분류 수정 실패:", err);
             window.alert(`수정에 실패했어요.\n${err.message}`);
+        }
+    };
+
+    // 기존 대분류의 색 변경
+    const changeColor = async (item, bg) => {
+        setPalette(null);
+        try {
+            const row = await updateToDoCode(flag, item.code_cdid, { code_bgcl: bg, code_fgcl: fgOf(bg) });
+            setRows((prev) => prev.map((r) => (r.code_cdid === item.code_cdid ? row : r)));
+        } catch (err) {
+            console.error("색 변경 실패:", err);
+            window.alert(`색 변경에 실패했어요.\n${err.message}`);
         }
     };
 
@@ -101,7 +111,10 @@ function TodoCodeSettings({ flag, syncKey, track }) {
                             </div>
                         )}
 
-                        <div className="acct-pm-add">
+                        <div className="acct-pm-add" style={{ flexWrap: "wrap" }}>
+                            {isTag && (
+                                <ColorButton color={COLORS[color]} textColor={TEXT_COLORS[color]} onClick={() => setPalette(palette === "new" ? null : "new")} />
+                            )}
                             <input
                                 className="acct-pm-input"
                                 placeholder={isTag ? "추가할 대분류 이름" : "추가할 소분류 이름"}
@@ -111,29 +124,31 @@ function TodoCodeSettings({ flag, syncKey, track }) {
                                 onKeyDown={(e) => { if (e.key === "Enter") add(); }}
                             />
                             <button className="acct-pm-addbtn" disabled={!canAdd} onClick={add}>추가</button>
+                            {isTag && palette === "new" && (
+                                <ColorRow noEmpty value={COLORS[color]} onPick={(bg) => { setColor(COLORS.indexOf(bg)); setPalette(null); }} />
+                            )}
                         </div>
 
-                        {isTag && (
-                            <div style={{ display: "flex", gap: 8, padding: "0 12px 12px" }}>
-                                {COLORS.map(([bg, fg], i) => (
-                                    <div key={bg} onClick={() => setColor(i)}
-                                        style={{ width: 28, height: 28, borderRadius: 8, cursor: "pointer", background: bg, border: `2px solid ${color === i ? fg : "transparent"}` }} />
-                                ))}
-                            </div>
-                        )}
 
                         <div className="acct-pm-list">
                             {visible.length === 0 && <div className="acct-pm-empty">등록된 분류가 없어요</div>}
                             {visible.map((item, i) => (
-                                <div key={item.code_cdid} className="acct-pm-item">
-                                    <span className="acct-pm-num">{i + 1}</span>
-                                    <span className="acct-pm-text acct-pm-text-edit" onClick={() => rename(item)}>
+                                <Fragment key={item.code_cdid}>
+                                    <div className="acct-pm-item">
                                         {isTag
-                                            ? <span style={{ background: item.code_bgcl, color: item.code_fgcl, padding: "3px 10px", borderRadius: 100 }}>{item.code_cdnm}</span>
-                                            : item.code_cdnm}
-                                    </span>
-                                    <span className="acct-pm-del" onClick={() => remove(item)}>삭제</span>
-                                </div>
+                                            ? <ColorNum num={i + 1} color={item.code_bgcl} textColor={item.code_fgcl} onClick={() => setPalette(palette === item.code_cdid ? null : item.code_cdid)} />
+                                            : <span className="acct-pm-num">{i + 1}</span>}
+                                        <span className="acct-pm-text acct-pm-text-edit" onClick={() => rename(item)}>
+                                            {isTag
+                                                ? <span style={{ background: item.code_bgcl, color: item.code_fgcl, padding: "3px 10px", borderRadius: 100 }}>{item.code_cdnm}</span>
+                                                : item.code_cdnm}
+                                        </span>
+                                        <span className="acct-pm-del" onClick={() => remove(item)}>삭제</span>
+                                    </div>
+                                    {isTag && palette === item.code_cdid && (
+                                        <ColorRow noEmpty value={item.code_bgcl} onPick={(bg) => changeColor(item, bg)} />
+                                    )}
+                                </Fragment>
                             ))}
                         </div>
         </>

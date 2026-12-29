@@ -204,11 +204,11 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
   return (
     <div className={`board-screen acct-detail ${isIn ? "is-in" : "is-out"}`}>
-      <Header title={isCopy ? "Copy Entry" : isEdit ? "Edit Entry" : "Add Entry"} onBack={onBack}>
+      <Header plain title="Account Book Details" onBack={onBack}>
         {isEdit ? (
           <>
-            <div className="acct-d-copy" onClick={handleCopy}>복사</div>
-            <div className="acct-d-del" onClick={handleDelete}>삭제</div>
+            <div className="hdr-btn copy" onClick={handleCopy} title="복사" aria-label="복사"><SvgIcon.Copy /></div>
+            <div className="hdr-btn danger" onClick={handleDelete} title="삭제" aria-label="삭제"><SvgIcon.Trash /></div>
           </>
         ) : null}
       </Header>
