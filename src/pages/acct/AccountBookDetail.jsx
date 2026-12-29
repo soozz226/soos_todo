@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { fmtDate, parseDate } from "../../utils/dateUtils";
 import { insertAcctEntry, updateAcctEntry, deleteAcctEntry, fetchAcctCodes } from "../../api/acctApi";
 import CalendarPicker from "../../components/CalendarPicker";
@@ -32,7 +32,7 @@ function formatDateLabel(str) {
   return `${y}.${String(m).padStart(2, "0")}.${String(d).padStart(2, "0")} (${dow})`;
 }
 
-function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, linkTodo, onBack }) {
+function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, linkTodo, onBack, guardRef }) {
   const [isCopy, setIsCopy] = useState(false); // 복사 버튼을 누르면 같은 내용의 새 내역이 됨
   const isEdit = !!entry && !isCopy;
   const [iofl, setIofl] = useState(entry?.acct_iofl || "A001");
@@ -105,6 +105,29 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
     }
   };
 
+  // 저장하지 않은 변경이 있는지 확인 (화면을 처음 열었을 때 값과 비교)
+  const snapshot = JSON.stringify([isCopy, iofl, entryDate, amount, memo, isZero, typeCode, tagCode]);
+  const initialSnapshot = useRef(snapshot);
+  const isDirtyRef = useRef(false);
+  isDirtyRef.current = snapshot !== initialSnapshot.current;
+  const skipGuardRef = useRef(false); // 저장·삭제 후나 "나가기"를 고르면 확인 없이 이동
+  const [showLeaveConfirm, setShowLeaveConfirm] = useState(false);
+
+  useEffect(() => {
+    if (!guardRef) return;
+    guardRef.current = () => {
+      if (skipGuardRef.current || !isDirtyRef.current) return false;
+      setShowLeaveConfirm(true);
+      return true;
+    };
+    return () => { guardRef.current = null; };
+  }, [guardRef]);
+
+  const leave = () => {
+    skipGuardRef.current = true;
+    onBack();
+  };
+
   const openCal = () => setCalOpen(true);
 
   const pickDate = (dateStr) => { setEntryDate(dateStr); setCalOpen(false); };
@@ -151,7 +174,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
       };
       if (isEdit) await updateAcctEntry(entry.acct_uuid, row);
       else await insertAcctEntry(row);
-      onBack();
+      leave();
     } catch (err) {
       console.error("가계부 저장 실패:", err);
       window.alert("저장에 실패했어요. 잠시 후 다시 시도해 주세요.");
@@ -171,7 +194,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
     if (!window.confirm("이 내역을 삭제할까요?")) return;
     try {
       await deleteAcctEntry(entry.acct_uuid);
-      onBack();
+      leave();
     } catch (err) {
       console.error("가계부 삭제 실패:", err);
       window.alert("삭제에 실패했어요. 잠시 후 다시 시도해 주세요.");
@@ -387,6 +410,34 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
               selected={entryDate}
               onSelect={(day) => pickDate(fmtDate(day))}
             />
+          </div>
+        </div>
+      )}
+
+      {/* 뒤로가기 시 저장 확인 팝업 (CardDetail 과 같은 모양) */}
+      {showLeaveConfirm && (
+        <div className="modal-overlay" onClick={() => setShowLeaveConfirm(false)} style={{ zIndex: 500 }}>
+          <div className="modal-sheet" onClick={(e) => e.stopPropagation()} style={{ padding: "20px 24px 32px" }}>
+            <div className="modal-close" onClick={() => setShowLeaveConfirm(false)}>✕</div>
+            <div style={{ margin: "0 auto 20px" }} />
+            <div style={{ fontSize: 17, fontWeight: 700, color: "#1e2a3a", marginBottom: 6, textAlign: "center" }}>저장하지 않은 변경사항이 있습니다</div>
+            <div style={{ fontSize: 13, color: "#9ca3af", marginBottom: 24, textAlign: "center" }}>
+              {canSave ? "변경사항을 저장하시겠습니까?" : "금액과 상세 항목을 입력해야 저장할 수 있어요"}
+            </div>
+            <div style={{ display: "flex", gap: 8 }}>
+              <div
+                onClick={() => { setShowLeaveConfirm(false); leave(); }}
+                style={{ flex: 1, padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#f0f2f7", color: "#6b7280" }}
+              >
+                저장하지 않고 나가기
+              </div>
+              <div
+                onClick={() => { setShowLeaveConfirm(false); if (canSave) handleSave(); }}
+                style={{ flex: 1, padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#4a8ef5", color: "#fff" }}
+              >
+                {canSave ? "저장" : "계속 작성"}
+              </div>
+            </div>
           </div>
         </div>
       )}

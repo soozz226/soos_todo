@@ -136,6 +136,7 @@ function App() {
           initialMemo={screen.initialMemo}
           linkTodo={screen.linkTodo}
           onBack={back}
+          guardRef={guardRef}
         />
       )}
       {screen.name === 'acctsettings' && (
