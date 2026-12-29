@@ -1,3 +1,4 @@
+import { cancelConfirm } from "../components/ConfirmDialog";
 import { useState, useEffect, useRef, useCallback } from "react";
 
 export function useNav(initialScreen) {
@@ -15,7 +16,7 @@ export function useNav(initialScreen) {
       const curDepth = stackRef.current.length - 1;
       if (depth >= curDepth) return;
 
-      if (guardRef.current?.()) {
+      if (cancelConfirm() || guardRef.current?.()) {
         history.pushState({ depth: curDepth }, "");
         return;
       }

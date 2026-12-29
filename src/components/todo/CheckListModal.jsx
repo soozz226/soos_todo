@@ -80,13 +80,11 @@ function CheckListModal({ initialDate, initialEntryType, initialWon, onClose, on
                 {/* 액션 버튼 */}
                 <div style={{ display: "flex", gap: 8 }}>
                     {(initialDate || initialEntryType) && (
-                        <div onClick={handleClear} style={{ flex: 1, padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 14, fontWeight: 700, cursor: "pointer", background: "#f0f2f7", color: "#9ca3af" }}>
+                        <div onClick={handleClear} className="btn-main" style={{ flex: 1, fontSize: 14, background: "#f0f2f7", color: "#9ca3af" }}>
                             초기화
                         </div>
                     )}
-                    <div onClick={handleConfirm}
-                        style={{ flex: 2, padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 16, fontWeight: 700, cursor: selectedDate ? "pointer" : "not-allowed",
-                            background: selectedDate ? "#4a8ef5" : "#e5e7eb", color: selectedDate ? "#fff" : "#9ca3af" }}>
+                    <div onClick={handleConfirm} className={`btn-main${selectedDate ? "" : " off"}`} style={{ flex: 2 }}>
                         완료
                     </div>
                 </div>

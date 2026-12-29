@@ -1,4 +1,5 @@
 // 태그(code_flag E) 추가/수정/삭제 패널 — 가계부마다 따로 관리. AcctSettings 의 탭 안에 표시됨
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect } from "react";
 import { fetchAcctCodes, fetchAcctBookCodes, insertAcctTag, updateAcctType, deleteAcctType, countAcctEntriesByTag } from "../../api/acctApi";
 import { ColorRow } from "./AcctBookSettings";
@@ -70,7 +71,7 @@ function AcctTagSettings({ book, syncKey, track }) {
                 window.alert(`"${t.code_cdnm}" 태그를 쓰는 내역이 ${cnt}건 있어서 삭제할 수 없어요.`);
                 return;
             }
-            if (!window.confirm(`"${t.code_cdnm}" 태그를 삭제할까요?`)) return;
+            if (!(await confirmDialog(`"${t.code_cdnm}" 태그를 삭제할까요?`, { okText: "삭제", danger: true }))) return;
             await deleteAcctType("E", t.code_cdid);
             setRows((prev) => prev.filter((r) => r.code_cdid !== t.code_cdid));
         } catch (err) {

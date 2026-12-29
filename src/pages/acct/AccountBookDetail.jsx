@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect, useRef } from "react";
 import { fmtDate, parseDate } from "../../utils/dateUtils";
 import { insertAcctEntry, updateAcctEntry, deleteAcctEntry, fetchAcctCodes } from "../../api/acctApi";
@@ -191,7 +192,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
   };
 
   const handleDelete = async () => {
-    if (!window.confirm("이 내역을 삭제할까요?")) return;
+    if (!(await confirmDialog("이 내역을 삭제할까요?", { okText: "삭제", danger: true }))) return;
     try {
       await deleteAcctEntry(entry.acct_uuid);
       leave();

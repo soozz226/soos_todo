@@ -1,3 +1,5 @@
+import { confirmDialog } from "../../components/ConfirmDialog";
+import EmptyState from "../../components/EmptyState";
 import { useState, useEffect } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { useSwipe } from "../../hooks/useSwipe";
@@ -13,8 +15,9 @@ import AcctIncomeTab from "../../components/acct/AcctIncomeTab";
 import Header from "../../components/Header";
 import DateNav from "../../components/DateNav";
 import SvgIcon from "../../components/SvgIcon";
+import { ChevronDown } from "lucide-react";
 
-const TYPE_FLAG = { A001: "B", A002: "C" }; // 수입: B, 지출: C
+const TYPE_FLAG = { A001: "B", A002: "C" }; // Header title="Accou: B, 지출: C
 const BOOK_KEY = "acct_selected_book";
 const BOOK_CODE_KEY = "code_cdid"; // acct_code의 코드 컬럼 (soos_acct.acct_book 에 저장되는 값)
 const BOOK_NAME_KEY = "code_cdnm"; // acct_code의 이름 컬럼
@@ -89,7 +92,7 @@ function AccountBook({ onBack, onUser, onOpenEntry, onQuickNav }) {
   
   const unconfirmCarry = async () => {
     if (!carryRow) return;
-    if (!window.confirm("이월 확정을 해제할까요?")) return;
+    if (!(await confirmDialog("이월 확정을 해제할까요?", { okText: "해제", danger: true }))) return;
     try {
       await deleteAcctEntry(carryRow.acct_uuid);
       sync();
@@ -217,7 +220,7 @@ function AccountBook({ onBack, onUser, onOpenEntry, onQuickNav }) {
           <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
             {currentBook?.[BOOK_NAME_KEY] || "가계부"}
           </span>
-          <span style={{ fontSize: 12, color: "#9ca3af" }}>⌄</span>
+          <ChevronDown size={14} color="#9ca3af" style={{ flexShrink: 0 }} />
         </div>
       }
     />
@@ -431,7 +434,7 @@ function AccountBook({ onBack, onUser, onOpenEntry, onQuickNav }) {
           <div className="modal-sheet" onClick={(e) => e.stopPropagation()} style={{ maxHeight: "70vh", overflowY: "auto" }}>
             <div className="acct-book-list" style={{ minHeight: "auto", borderRadius: "20px 20px 0 0" }}>
           {(books || []).length === 0 ? (
-            <div className="acct-book-empty">등록된 가계부가 없어요</div>
+            <EmptyState icon="📒" title="등록된 가계부가 없어요" />
           ) : (
             books.map((b, i) => {
               const code = b[BOOK_CODE_KEY];

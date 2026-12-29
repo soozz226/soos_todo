@@ -1,3 +1,4 @@
+import EmptyState from "../../components/EmptyState";
 import { useState, useEffect, useRef } from "react";
 import { cardPosition } from "../../utils/cardPosition";
 import { useFetch } from "../../hooks/useFetch";
@@ -254,7 +255,7 @@ return (
             {isSyncing && cards.length === 0 ? (
                 <Loading />
             ) : filteredCards.length === 0 ? (
-            <div className="empty-state">카드가 없어요</div>):
+            <EmptyState icon="🗂️" title="카드가 없어요" />):
 
             filteredCards.map((s) => (
                 

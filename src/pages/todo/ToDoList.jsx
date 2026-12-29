@@ -1,3 +1,4 @@
+import EmptyState from "../../components/EmptyState";
 import { useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAllChckItems, updateChckItem } from "../../api/todoApi";
@@ -166,11 +167,7 @@ function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav })
       {/* 항목 목록 */}
       <div style={{ padding: 16, flex: 1, overflowY: "auto" }}>
         {dailyItems.length === 0 ? (
-          <div style={{ textAlign: "center", padding: "60px 20px", color: "#9ca3af" }}>
-            <div style={{ fontSize: 40, marginBottom: 14 }}>📋</div>
-            <div style={{ fontSize: 15, fontWeight: 600, color: "#6b7280", marginBottom: 8 }}>이 날짜에 할 일이 없어요</div>
-            <div style={{ fontSize: 13, lineHeight: 1.6 }}>카드 체크리스트에서<br />날짜를 지정하면 여기에 표시돼요</div>
-          </div>
+          <EmptyState icon="📋" title="이 날짜에 할 일이 없어요">카드 체크리스트에서<br />날짜를 지정하면 여기에 표시돼요</EmptyState>
         ) : (
           Object.entries(grouped).map(([cardId, group]) => (
             <div key={cardId} style={{ background: "#fff", borderRadius: 14, marginBottom: 12, overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.06)" }}>

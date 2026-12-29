@@ -1,3 +1,5 @@
+import { confirmDialog } from "../ConfirmDialog";
+import EmptyState from "../EmptyState";
 import { useState } from "react";
 import { YearMonthPickerModal } from "../CalendarPicker";
 import SvgIcon from "../SvgIcon";
@@ -9,14 +11,14 @@ function AcctDayModal({ date, title, entries, onClose, onAdd, onEditEntry, resol
 
   // 일괄전송: 이동할 달을 고르면 확인 후 onBulkMove 호출
   const nextMonth = new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)), 1); // 기본 선택: 다음 달
-  const handleBulkConfirm = (y, m) => {
+  const handleBulkConfirm = async (y, m) => {
     setPickerOpen(false);
     const target = `${y}-${String(m + 1).padStart(2, "0")}`;
     if (target === date.slice(0, 7)) {
       window.alert("같은 달로는 이동할 수 없어요.");
       return;
     }
-    if (!window.confirm(`${entries.length}건을 ${y}년 ${m + 1}월로 이동할까요?`)) return;
+    if (!(await confirmDialog(`${entries.length}건을 ${y}년 ${m + 1}월로 이동할까요?`, { okText: "이동" }))) return;
     onBulkMove(y, m);
   };
 
@@ -97,9 +99,7 @@ function AcctDayModal({ date, title, entries, onClose, onAdd, onEditEntry, resol
 
           {/* 리스트 */}
           {entries.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "40px 0", color: "#9ca3af", fontSize: 13 }}>
-              등록된 내역이 없어요
-            </div>
+            <EmptyState icon="🧾" title="등록된 내역이 없어요" />
           ) : (
             sortedEntries.map((e) => {
               const type = resolveType ? resolveType(e) : null;

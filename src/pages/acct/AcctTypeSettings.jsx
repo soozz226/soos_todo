@@ -1,5 +1,6 @@
 // src/pages/AcctTypeSettings.jsx
 // 상세 항목(분류) 추가/수정/삭제 패널 — 수입(code_flag B) / 지출(code_flag C) — AcctSettings 의 탭 안에 표시됨
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect, lazy, Suspense } from "react";
 import { fetchAcctCodes, fetchAcctBookCodes, insertAcctType, updateAcctType, deleteAcctType, countAcctEntriesByType } from "../../api/acctApi";
 import SvgIcon from "../../components/SvgIcon";
@@ -96,7 +97,7 @@ function AcctTypeSettings({ book, syncKey, track }) {
         window.alert(`"${t[NAME_KEY]}"(으)로 저장된 내역이 ${cnt}건 있어서 삭제할 수 없어요.`);
         return;
         }
-        if (!window.confirm(`"${t[NAME_KEY]}" 항목을 삭제할까요?`)) return;
+        if (!(await confirmDialog(`"${t[NAME_KEY]}" 항목을 삭제할까요?`, { okText: "삭제", danger: true }))) return;
         await deleteAcctType(t.code_flag, t[CODE_KEY]);
         setRows((prev) => prev.filter((r) => !(r.code_flag === t.code_flag && r[CODE_KEY] === t[CODE_KEY])));
     } catch (err) {

@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect } from "react";
 import { fetchAcctBookCodes, insertAcctBook, updateAcctType, deleteAcctBook, countAcctEntriesByBook } from "../../api/acctApi";
 
@@ -97,7 +98,7 @@ function AcctBookSettings({ syncKey, track }) {
         window.alert(`"${b[NAME_KEY]}"에는 내역이 ${cnt}건 있어서 삭제할 수 없어요.`);
         return;
       }
-      if (!window.confirm(`"${b[NAME_KEY]}" 가계부를 삭제할까요?`)) return;
+      if (!(await confirmDialog(`"${b[NAME_KEY]}" 가계부를 삭제할까요?`, { okText: "삭제", danger: true }))) return;
       await deleteAcctBook(b[CODE_KEY]);
       setBooks((prev) => prev.filter((x) => x[CODE_KEY] !== b[CODE_KEY]));
       if (localStorage.getItem(BOOK_KEY) === b[CODE_KEY]) localStorage.removeItem(BOOK_KEY);

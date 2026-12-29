@@ -105,7 +105,7 @@ style={{ padding: "20px 24px 40px", maxHeight: "90vh", overflowY: "auto" }}
 
     <div
         onClick={onClose}
-        style={{ width: "100%", padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 16, fontWeight: 700, cursor: "pointer", background: "#4a8ef5", color: "#fff" }}
+        className="btn-main"
     >
         확인
     </div>
@@ -157,17 +157,15 @@ style={{ padding: "20px 24px 40px", maxHeight: "90vh", overflowY: "auto" }}
     <div style={{ display: "flex", gap: 8 }}>
         <div
         onClick={() => setDraft(null)}
-        style={{ flex: 1, padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 15, fontWeight: 700, cursor: "pointer", background: "#f0f2f7", color: "#6b7280" }}
+        className="btn-main"
+        style={{ flex: 1, fontSize: 15, background: "#f0f2f7", color: "#6b7280" }}
         >
         취소
         </div>
         <div
         onClick={saveDraft}
-        style={{
-            flex: 2, padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 16, fontWeight: 700,
-            cursor: canSave ? "pointer" : "not-allowed",
-            background: canSave ? "#4a8ef5" : "#e5e7eb", color: canSave ? "#fff" : "#9ca3af",
-        }}
+        className={`btn-main${canSave ? "" : " off"}`}
+        style={{ flex: 2 }}
         >
         {draft.alrm_uuid ? "수정" : "추가"}
         </div>

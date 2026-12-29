@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect } from "react";
 import { fetchAcctCodes, fetchAcctBookCodes, insertAcctPhrase, deleteAcctPhrase } from "../../api/acctApi";
 
@@ -52,7 +53,7 @@ function AcctPhraseSettings({ book, syncKey, track }) {
     const msg = isCommon(p)
       ? `"${p[NAME_KEY]}" 문구를 삭제할까요?\n모든 가계부에서 사라져요.`
       : `"${p[NAME_KEY]}" 문구를 삭제할까요?`;
-    if (!window.confirm(msg)) return;
+    if (!(await confirmDialog(msg, { okText: "삭제", danger: true }))) return;
     try {
       await deleteAcctPhrase(p[CODE_KEY]);
       setRows((prev) => prev.filter((r) => r[CODE_KEY] !== p[CODE_KEY]));

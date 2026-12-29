@@ -1,3 +1,4 @@
+import { ConfirmHost } from './components/ConfirmDialog'
 import { useEffect, useState } from 'react'
 import { supabase } from './lib/supabaseClient'
 import { useUser } from './context/UserContext'
@@ -79,6 +80,7 @@ function App() {
   return (
     <>
       <style>{styles}</style>
+      <ConfirmHost />
 
       {screen.name === 'welcome' && (
         <Welcome onNavigate={(name) => push({ name })} onUser={user} />

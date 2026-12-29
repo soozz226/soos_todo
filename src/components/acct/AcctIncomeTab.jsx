@@ -1,4 +1,5 @@
 // 가계부 '예산' 탭 — 모든 가계부의 월별 수익(수입 - 지출)
+import EmptyState from "../EmptyState";
 import { useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAcctProfitByYear } from "../../api/acctApi";
@@ -64,7 +65,7 @@ function AcctIncomeTab({ books = [], initialYear }) {
       {loading ? (
         <Loading />
       ) : months.length === 0 ? (
-        <div className="acct-book-empty">이 해에는 내역이 없어요</div>
+        <EmptyState icon="📊" title="이 해에는 내역이 없어요" />
       ) : (
         <>
           <div className="acct-inc-card">

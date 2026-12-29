@@ -59,13 +59,7 @@ function Login() {
 
         <div
         onClick={handleLogin}
-        style={{
-            width: "100%", padding: "14px 0", borderRadius: 14, textAlign: "center",
-            fontSize: 16, fontWeight: 700,
-            cursor: canSubmit ? "pointer" : "not-allowed",
-            background: canSubmit ? "#4a8ef5" : "#e5e7eb",
-            color: canSubmit ? "#fff" : "#9ca3af",
-        }}
+        className={`btn-main${canSubmit ? "" : " off"}`}
         >
         {busy ? "로그인 중..." : "로그인"}
         </div>

@@ -1,4 +1,5 @@
 // 카드 대분류(T)·소분류(S) 관리 패널 — 설정 화면(AcctSettings)의 탭 안에 표시됨
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect } from "react";
 import { fetchToDoTagCodes, fetchToDoSubCodes, insertToDoCode, updateToDoCode, deleteToDoCode, countToDosByCode } from "../../api/todoApi";
 
@@ -79,7 +80,7 @@ function TodoCodeSettings({ flag, syncKey, track }) {
                 window.alert(`"${item.code_cdnm}"을(를) 쓰는 카드가 ${count}개 있어서 삭제할 수 없어요.`);
                 return;
             }
-            if (!window.confirm(`"${item.code_cdnm}"을(를) 삭제할까요?`)) return;
+            if (!(await confirmDialog(`"${item.code_cdnm}"을(를) 삭제할까요?`, { okText: "삭제", danger: true }))) return;
             await deleteToDoCode(flag, item.code_cdid);
             setRows((prev) => prev.filter((r) => r.code_cdid !== item.code_cdid));
         } catch (err) {

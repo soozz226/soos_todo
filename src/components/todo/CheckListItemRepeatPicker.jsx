@@ -105,11 +105,7 @@ return (
             )}
         </div>
 
-        <div onClick={handleConfirm}
-            style={{ width: "100%", padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 16, fontWeight: 700, cursor: canConfirm ? "pointer" : "not-allowed",
-            background: canConfirm ? "#4a8ef5" : "#e5e7eb",
-            color: canConfirm ? "#fff" : "#9ca3af",
-            transition: "all 0.2s" }}>
+        <div onClick={handleConfirm} className={`btn-main${canConfirm ? "" : " off"}`}>
             ✓ 생성 확인 {previewDates.length > 0 ? `(${previewDates.length}개)` : ""}
         </div>
     </div>

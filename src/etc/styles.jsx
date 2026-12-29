@@ -10,6 +10,10 @@ const styles = `
 body { font-family: 'Pretendard', 'Apple SD Gothic Neo', sans-serif; }
 .app { background: var(--bg); min-height: 100vh; }
 
+/* ── 화면 아래 큰 확인·저장 버튼 (공통) ── */
+.btn-main { height: 52px; display: flex; align-items: center; justify-content: center; border-radius: 14px; font-size: 16px; font-weight: 700; cursor: pointer; background: #4a8ef5; color: #fff; }
+.btn-main.off { background: #d8dce5; color: #fff; cursor: not-allowed; }
+
 /* ── Welcome ── */
 .welcome-screen { max-width: 100%; margin: 0 auto; padding: 24px 20px; min-height: 100vh;background: var(--bg);  }
 .back-row { display: flex; align-items: center; gap: 8px; font-size: 20px; font-weight: 600; color: #1e2a3a; margin-bottom: 28px; cursor: pointer; }
@@ -494,7 +498,7 @@ background: #fef2f2;
 .acct-carry-won { font-size: 20px; font-weight: 600; color: #6b7280; }
 .acct-carry-auto { min-height: 18px; text-align: center; font-size: 12px; color: #9ca3af; }
 .acct-carry-reapply { margin-left: 8px; font-weight: 600; color: #4a8ef5; cursor: pointer; }
-.acct-carry-ok { width: 100%; height: 50px; margin-top: 22px; border: 0; border-radius: 14px; background: #4a8ef5; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
+.acct-carry-ok { width: 100%; height: 52px; margin-top: 22px; border: 0; border-radius: 14px; background: #4a8ef5; color: #fff; font-size: 16px; font-weight: 700; cursor: pointer; }
 .acct-carry-ok:disabled { background: #d8dce5; cursor: default; }
 .acct-carry-cancel { margin-top: 14px; text-align: center; font-size: 13px; font-weight: 600; color: #d9463f; cursor: pointer; }
 

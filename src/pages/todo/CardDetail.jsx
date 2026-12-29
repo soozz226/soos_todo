@@ -1,3 +1,4 @@
+import { confirmDialog } from "../../components/ConfirmDialog";
 import { useState, useEffect, useRef } from "react";
 import { Capacitor } from "@capacitor/core";
 import { useFetch } from "../../hooks/useFetch";
@@ -564,10 +565,11 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
     };
 
     const handleDelete = async () => {
-        const ok = window.confirm("카드를 삭제할까요?");
+        const ok = await confirmDialog("카드를 삭제할까요?", { okText: "삭제", danger: true });
         if (!ok) return;
         try {
         await deleteTodo(localCard.todo_uuid);
+        isDirtyRef.current = false; // 삭제한 카드는 저장 확인 없이 나감
         onBack();
         } catch (err) {
         console.error("삭제 실패:", err);
@@ -901,8 +903,8 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                             {(acctBooks || []).map((b) => (
                                 <span
                                     key={b.code_cdid}
-                                    onClick={() => {
-                                        if (isDirty && !window.confirm("저장하지 않은 변경 내용은 사라져요. 이동할까요?")) return;
+                                    onClick={async () => {
+                                        if (isDirty && !(await confirmDialog("저장하지 않은 변경 내용은 사라져요. 이동할까요?", { okText: "이동" }))) return;
                                         closeDropdown();
                                         onOpenAcct && onOpenAcct({
                                             book: b.code_cdid,
@@ -1238,17 +1240,8 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
             {/* 저장 버튼 */}
             <div
             onClick={(!saving && isDirty) ? handleSave : undefined}
-            style={{
-                width: "100%",
-                padding: "14px 0",
-                borderRadius: 14,
-                textAlign: "center",
-                fontSize: 16,
-                fontWeight: 700,
-                cursor: (!saving && isDirty) ? "pointer" : "not-allowed",
-                background: (!saving && isDirty) ? "#4a8ef5" : "#e5e7eb",
-                color: (!saving && isDirty) ? "#fff" : "#9ca3af",
-            }}
+            className={`btn-main${(!saving && isDirty) ? "" : " off"}`}
+            style={{ marginTop: 24 }}
             >
             {saving ? "저장 중..." : isNew ? "생성" : "저장"}
             </div>

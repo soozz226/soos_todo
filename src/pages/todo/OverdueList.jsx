@@ -1,3 +1,4 @@
+import EmptyState from "../../components/EmptyState";
 import { useState } from "react";
 import { useFetch } from "../../hooks/useFetch";
 import { fetchAllChckItems, updateChckItem } from "../../api/todoApi";
@@ -106,10 +107,7 @@ function OverdueScreen({ onBack, onOpenCard, onUser }) {
       ) : (
         <div style={{ padding: 16, flex: 1, overflowY: "auto" }}>
           {overdueDates.length === 0 ? (
-            <div style={{ textAlign: "center", padding: "60px 20px", color: "#9ca3af" }}>
-              <div style={{ fontSize: 40, marginBottom: 14 }}>✅</div>
-              <div style={{ fontSize: 15, fontWeight: 600, color: "#6b7280" }}>미체크 항목이 없어요</div>
-            </div>
+            <EmptyState icon="✅" title="미체크 항목이 없어요" />
           ) : (
             overdueDates.map((date) => {
               const d = new Date(date);

@@ -92,9 +92,7 @@ export function YearMonthPickerModal({ initialYear, initialMonth, onClose, onCon
                     </div>
                     )}
 
-                    <div onClick={handleConfirm}
-                        style={{ width: "100%", padding: "14px 0", borderRadius: 14, textAlign: "center", fontSize: 16, fontWeight: 700, cursor: "pointer",
-                        background: "#4a8ef5", color: "#fff" }}>
+                    <div onClick={handleConfirm} className="btn-main">
                         확인
                     </div>
                 </div>
