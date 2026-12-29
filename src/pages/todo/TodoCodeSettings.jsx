@@ -43,8 +43,7 @@ function TodoCodeSettings({ flag, syncKey, track }) {
             const row = await insertToDoCode({
                 code_flag: flag,
                 code_cdnm: text.trim(),
-                ...(isTag ? { code_bgcl: COLORS[color], code_fgcl: TEXT_COLORS[color] } : { code_root: root }),
-            });
+                ...(isTag ? { code_root: "", code_bgcl: COLORS[color], code_fgcl: TEXT_COLORS[color] } : { code_root: root }),            });
             setRows((prev) => [...prev, row]);
             setText("");
         } catch (err) {
