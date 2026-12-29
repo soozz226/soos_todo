@@ -87,7 +87,7 @@ function OverdueScreen({ onBack, onOpenCard, onUser }) {
 
       {/* Header */}
       <Header
-        title="미체크 항목"
+        title="Overdue"
         titleExtra={
           !loading && overdueItems.length > 0 && (
             <span style={{ fontSize: 12, fontWeight: 700, color: "#d9463f", background: "#fdecec", padding: "2px 8px", borderRadius: 10 }}>

@@ -1,4 +1,3 @@
-
 import { useState, useMemo } from "react";
 import { fmtDate, parseDate, expandRepeat } from "../../utils/dateUtils";
 import { ENTRY_TYPE_OPTIONS, entryTypeOptionClassName } from "../../constants/entryTypes";
@@ -97,7 +96,7 @@ return (
             {!endDate ? (
             <span style={{ fontSize: 13, color: "#9ca3af" }}>종료일을 선택하면 개수를 확인할 수 있어요</span>
             ) : previewDates.length === 0 ? (
-            <span style={{ fontSize: 13, color: "#9ca3af" }}>조건에 맞는 날짜가 없습니다</span>
+            <span style={{ fontSize: 13, color: "#9ca3af" }}>조건에 맞는 날짜가 없어요</span>
             ) : (
             <span style={{ fontSize: 14, color: "#1e2a3a" }}>
                 총 <span style={{ fontWeight: 700, color: "#4a8ef5", fontSize: 16 }}>{previewDates.length}</span>개 생성 예정

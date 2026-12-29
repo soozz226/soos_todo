@@ -218,7 +218,7 @@ function ToDoList({ onBack, onOpenCard, onNavigateOverdue, onUser, onQuickNav })
           justifyContent: "center", gap: 8, cursor: "pointer",
         }}
       >
-        <span style={{ fontSize: 14, fontWeight: 700, color: "#d9463f" }}>⚠ 미체크 항목</span>
+        <span style={{ fontSize: 14, fontWeight: 700, color: "#d9463f" }}>⚠ Overdue</span>
       </div>
       </>
       )}

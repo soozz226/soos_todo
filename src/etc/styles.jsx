@@ -147,8 +147,10 @@ flex-shrink: 0;
 .chip:hover { background: #f5f6fa; }
 
 /* ── Card Details ── */
-.detail-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; background: var(--bg); overflow-y: auto; }
-.detail-body { padding: 16px 20px 40px; }
+.detail-screen { max-width: 100%; margin: 0 auto; min-height: 100vh; background: var(--bg); display: flex; flex-direction: column; }
+.detail-body { flex: 1; padding: 16px 20px 0; }
+/* 저장 버튼: 화면 아래 고정 (부모에 overflow 를 주면 고정이 풀림) */
+.detail-footer { position: sticky; bottom: 0; z-index: 10; padding: 12px 20px calc(16px + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, var(--bg) 70%, transparent); }
 .detail-card-title { font-size: 24px; font-weight: 700; color: #1e2a3a; margin-bottom: 16px; line-height: 1.3; }
 .detail-card-title-input { font-size: 22px; font-weight: 700; color: #1e2a3a; border: none; outline: none; background: transparent; font-family: inherit; width: 100%; margin-bottom: 16px; line-height: 1.3; }
 .detail-meta-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }

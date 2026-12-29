@@ -8,6 +8,7 @@ import DoneConfirmModal from "../../components/todo/DoneConfirmModal";
 import { findDoneStatus } from "../../constants/entryTypes";
 import CheckListItemRepeatPicker from "../../components/todo/CheckListItemRepeatPicker";
 import Header from "../../components/Header";
+import Loading from "../../components/Loading";
 import SvgIcon from "../../components/SvgIcon";
 import { refreshNotifications } from "../../utils/notify";
 import { cardPosition } from "../../utils/cardPosition";
@@ -525,7 +526,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
 
     const handleCopyCard = () => {
         if (isDirty) {
-            alert("저장되지 않은 변경사항이 있습니다. 먼저 저장한 후 복사해주세요.");
+            alert("저장되지 않은 변경사항이 있어요. 먼저 저장한 후 복사해주세요.");
             closeDropdown();
             return;
         }
@@ -563,7 +564,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
     };
 
     const handleDelete = async () => {
-        const ok = window.confirm("카드를 삭제하시겠습니까?");
+        const ok = window.confirm("카드를 삭제할까요?");
         if (!ok) return;
         try {
         await deleteTodo(localCard.todo_uuid);
@@ -591,32 +592,11 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
         </Header>
 
         {loading ? (
-            <div
-                style={{
-                    display: "flex",
-                    flexDirection: "column",
-                    alignItems: "center",
-                    justifyContent: "center",
-                    gap: 14,
-                    minHeight: "60vh",
-                }}
-            >
-                <span
-                    style={{
-                        width: 32,
-                        height: 32,
-                        border: "3px solid #eef0f4",
-                        borderTopColor: "#4a8ef5",
-                        borderRadius: "50%",
-                        display: "inline-block",
-                        animation: "skeletonSpin 0.7s linear infinite",
-                    }}
-                />
-                <span style={{ fontSize: 14, fontWeight: 600, color: "#9ca3af" }}>로딩중...</span>
-            </div>
+            <Loading />
         ) : !localCard ? (
-            <div style={{ padding: "60px 20px", textAlign: "center", color: "#9ca3af" }}>데이터를 찾을 수 없습니다</div>
+            <div style={{ padding: "60px 20px", textAlign: "center", color: "#9ca3af" }}>데이터를 찾을 수 없어요</div>
         ) : (
+        <>
         <div className="detail-body">
             {/* Title */}
             <div style={{ display: "flex", alignItems: "baseline", gap: 6, marginBottom: 16 }}>
@@ -819,7 +799,7 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                     {openDropdown === "subs" && (
                     <div style={{ position: "absolute", right: 0, top: "110%", left: 0, background: "#fff", border: "1px solid rgba(20,24,33,0.06)", borderRadius: 16, zIndex: 50, minWidth: 200, maxHeight: 260, overflowY: "auto", padding: 12, boxShadow: "0 12px 24px rgba(20,24,33,0.1)" }}>
                         {filteredSubs.length === 0 ? (
-                        <div style={{ fontSize: 13, color: "#9ca3af", textAlign: "center", padding: "8px 0" }}>선택 가능한 소분류가 없습니다</div>
+                        <div style={{ fontSize: 13, color: "#9ca3af", textAlign: "center", padding: "8px 0" }}>선택 가능한 소분류가 없어요</div>
                         ) : (
                         <>
                         <div style={{ fontSize: 12, color: "#9ca3af", marginBottom: 8 }}>* 소분류 선택</div>
@@ -1246,12 +1226,15 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                     <input type="file" multiple style={{ display: "none" }} onChange={handleAttachFileUpload} />
                 </label>
                 {attachments.length === 0 && (
-                    <div style={{ color: "#9ca3af", fontSize: 13, padding: "8px 0 4px", textAlign: "center"}}>첨부된 파일이 없습니다</div>
+                    <div style={{ color: "#9ca3af", fontSize: 13, padding: "8px 0 4px", textAlign: "center"}}>첨부된 파일이 없어요</div>
                 )}
                 </>
             )}
             </div>
 
+        </div>
+
+        <div className="detail-footer">
             {/* 저장 버튼 */}
             <div
             onClick={(!saving && isDirty) ? handleSave : undefined}
@@ -1265,12 +1248,12 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                 cursor: (!saving && isDirty) ? "pointer" : "not-allowed",
                 background: (!saving && isDirty) ? "#4a8ef5" : "#e5e7eb",
                 color: (!saving && isDirty) ? "#fff" : "#9ca3af",
-                marginTop: 24,
             }}
             >
             {saving ? "저장 중..." : isNew ? "생성" : "저장"}
             </div>
-                    </div>
+        </div>
+        </>
         )}
 
         {/* Lightbox */}
@@ -1316,8 +1299,8 @@ function CardDetail({ todoUuid, onBack, guardRef, sharedFiles, onOpenAcct, onCre
                     <div className="modal-close" onClick={() => setShowLeaveConfirm(false)}>✕</div>
 
                     <div style={{ margin: "0 auto 20px" }} />
-                    <div style={{ fontSize: 17, fontWeight: 700, color: "#1e2a3a", marginBottom: 6, textAlign: "center" }}>저장하지 않은 변경사항이 있습니다</div>
-                    <div style={{ fontSize: 13, color: "#9ca3af", marginBottom: 24, textAlign: "center" }}>변경사항을 저장하시겠습니까?</div>
+                    <div style={{ fontSize: 17, fontWeight: 700, color: "#1e2a3a", marginBottom: 6, textAlign: "center" }}>저장하지 않은 변경사항이 있어요</div>
+                    <div style={{ fontSize: 13, color: "#9ca3af", marginBottom: 24, textAlign: "center" }}>변경사항을 저장할까요?</div>
 
                     <div style={{ display: "flex", gap: 8 }}>
                         <div

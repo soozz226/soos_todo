@@ -4,6 +4,7 @@ import { useFetch } from "../../hooks/useFetch";
 import { fetchToDoCards, fetchToDoStatusCodes, fetchToDoTagCodes, fetchToDoSubCodes } from "../../api/todoApi";
 import { QuickNav, QuickAdd } from "../../components/FloatingBtn";
 import Header from "../../components/Header";
+import Loading from "../../components/Loading";
 import SvgIcon from "../../components/SvgIcon";
 
 function FilterPillGrid({ items, activeKey, colorFor, onSelect }) {
@@ -250,8 +251,10 @@ return (
 
             {openDropdown && <div className="filter-backdrop" onClick={closeDropdown} />}
 
-            {filteredCards.length === 0 ? (
-            <div className="empty-state">카드가 없습니다</div>):
+            {isSyncing && cards.length === 0 ? (
+                <Loading />
+            ) : filteredCards.length === 0 ? (
+            <div className="empty-state">카드가 없어요</div>):
 
             filteredCards.map((s) => (
                 

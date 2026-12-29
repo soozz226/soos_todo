@@ -180,7 +180,7 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
   return (
     <div className={`board-screen acct-detail ${isIn ? "is-in" : "is-out"}`}>
-      <Header title={isCopy ? "내역 복사" : isEdit ? "내역 수정" : "내역 추가"} onBack={onBack}>
+      <Header title={isCopy ? "Copy Entry" : isEdit ? "Edit Entry" : "Add Entry"} onBack={onBack}>
         {isEdit ? (
           <>
             <div className="acct-d-copy" onClick={handleCopy}>복사</div>
@@ -340,14 +340,14 @@ function AccountBookDetail({ book, typeCodes, zero, date, entry, initialMemo, li
 
       {phraseManageOpen && (
         <div className="acct-pm">
-          <Header title={<><SvgIcon.Settings /><span>자주 쓰는 문구 관리</span></>} onClose={closePhraseManager} />
+          <Header title={<><SvgIcon.Settings /><span>Phrases</span></>} onClose={closePhraseManager} />
           <AcctPhraseSettings book={book} />
         </div>
       )}
 
       {tagManageOpen && (
         <div className="acct-pm">
-          <Header title={<><SvgIcon.Settings /><span>태그 관리</span></>} onClose={closeTagManager} />
+          <Header title={<><SvgIcon.Settings /><span>Tags</span></>} onClose={closeTagManager} />
           <AcctTagSettings book={book} />
         </div>
       )}
